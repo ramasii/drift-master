@@ -1,0 +1,15 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "default_agent": "orchestrator",
+  "agents": {
+    "orchestrator": {
+      "model": "opencode/beam-free"
+    },
+    "planner": {
+      "model": "opencode/beam-free#high"
+    },
+    "coder": {
+      "model": "opencode/beam-free#max"
+    }
+  }
+}
