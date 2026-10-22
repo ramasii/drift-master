@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
 using DriftMaster.Scoring;
 
@@ -10,7 +11,7 @@ namespace DriftMaster.UI
     public class ScoreHud : MonoBehaviour
     {
         [SerializeField] private ScoreTracker scoreTracker;
-        [SerializeField] private Text scoreText;
+        [SerializeField] private TMP_Text scoreText;
 
         public void Show() => gameObject.SetActive(true);
         public void Hide() => gameObject.SetActive(false);

@@ -1,4 +1,5 @@
 using UnityEngine;
+using TMPro;
 using UnityEngine.UI;
 using DriftMaster.Game;
 
@@ -9,8 +10,8 @@ namespace DriftMaster.UI
     /// </summary>
     public class GameOverUi : MonoBehaviour
     {
-        [SerializeField] private Text finalScoreText;
-        [SerializeField] private Text highScoreText;
+        [SerializeField] private TMP_Text finalScoreText;
+        [SerializeField] private TMP_Text highScoreText;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button mainMenuButton;
 
