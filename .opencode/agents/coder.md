@@ -1,7 +1,7 @@
 ---
 description: Coding subagent. Implements an approved plan task-by-task using executing-plans and relevant Unity architecture skills. Full tool access for edits, shell, and tests.
 mode: subagent
-model: opencode/beam-free#max
+model: opencode/beam-free#medium
 color: "#2ecc71"
 permissions:
   - action: subagent

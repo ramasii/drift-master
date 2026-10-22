@@ -9,7 +9,7 @@
       "model": "opencode/beam-free#high"
     },
     "coder": {
-      "model": "opencode/beam-free#max"
+      "model": "opencode/beam-free#medium"
     }
   }
 }
