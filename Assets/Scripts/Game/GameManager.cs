@@ -56,6 +56,6 @@ namespace DriftMaster.Game
 
         public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
 
-        public void MainMenu() => Debug.Log("Main Menu (deferred)");
+        public void MainMenu() => SceneManager.LoadScene(SceneNames.MainMenu);
     }
 }
