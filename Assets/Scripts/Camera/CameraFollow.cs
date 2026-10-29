@@ -21,10 +21,21 @@ namespace DriftMaster.Camera
         private void LateUpdate()
         {
             if (target == null) return;
-            if (groundProbe != null && !groundProbe.IsGrounded)
-                return; 
 
-            Vector3 desiredPosition = target.position + offset;
+            Vector3 desiredPosition;
+            if (groundProbe != null && !groundProbe.IsGrounded)
+            {
+                // Follow only XZ while airborne; keep current Y.
+                desiredPosition = new Vector3(
+                    target.position.x + offset.x,
+                    transform.position.y,
+                    target.position.z + offset.z);
+            }
+            else
+            {
+                desiredPosition = target.position + offset;
+            }
+
             transform.position = Vector3.SmoothDamp(
                 transform.position, desiredPosition, ref velocity, smoothTime);
         }
