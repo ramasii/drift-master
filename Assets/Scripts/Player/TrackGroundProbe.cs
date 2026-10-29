@@ -3,18 +3,18 @@ using UnityEngine;
 namespace DriftMaster.Player
 {
     [DisallowMultipleComponent]
+    [RequireComponent(typeof(Collider))]
     public class TrackGroundProbe : MonoBehaviour
     {
         [SerializeField] private LayerMask trackMask; // 0 = auto cari layer "Track"
-        [SerializeField] private float snapDistance = 0.3f;    // > 0.175 (celah mobil di atas track)
-        [SerializeField] private float minGroundNormalY = 0.7f;// toleransi kemiringan ~45°
         [SerializeField] private float reattachGrace = 0.05f;  // anti-flicker (detik)
 
         public bool IsGrounded { get; private set; }
         public Vector3 GroundPoint { get; private set; }
         public Vector3 GroundNormal { get; private set; } = Vector3.up;
 
-        private float bottomOffset; // jarak origin RB -> dasar collider
+        private Collider triggerCollider;
+        private int overlapCount;
         private float graceTimer;
 
         private void Awake()
@@ -26,24 +26,42 @@ namespace DriftMaster.Player
                     Debug.LogWarning("Layer \"Track\" belum dibuat; probe tidak akan mendeteksi track.", this);
             }
 
-            var col = GetComponent<Collider>();
-            bottomOffset = col != null ? col.bounds.min.y - transform.position.y : 0f;
+            triggerCollider = null;
+            foreach (var c in GetComponents<Collider>())
+            {
+                if (c.isTrigger) { triggerCollider = c; break; }
+            }
+            if (triggerCollider == null)
+            {
+                var box = gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(1f, 0.2f, 1f);
+                box.center = new Vector3(0f, -0.1f, 0f);
+                triggerCollider = box;
+            }
+        }
+
+        private bool IsTrack(Collider other) => (trackMask.value & (1 << other.gameObject.layer)) != 0;
+
+        private void OnTriggerEnter(Collider other)
+        {
+            if (IsTrack(other)) overlapCount++;
+        }
+
+        private void OnTriggerExit(Collider other)
+        {
+            if (IsTrack(other)) overlapCount = Mathf.Max(0, overlapCount - 1);
         }
 
         public bool Sample(float deltaTime)
         {
-            bool hit = Physics.Raycast(
-                transform.position + Vector3.down * bottomOffset,
-                Vector3.down, out RaycastHit h,
-                snapDistance, trackMask, QueryTriggerInteraction.Ignore);
-
-            bool grounded = hit && h.normal.y >= minGroundNormalY;
+            bool grounded = overlapCount > 0;
 
             if (grounded)
             {
                 graceTimer = reattachGrace;
-                GroundPoint = h.point;
-                GroundNormal = h.normal;
+                GroundPoint = triggerCollider != null ? triggerCollider.bounds.center : transform.position;
+                GroundNormal = Vector3.up;
             }
             else if (graceTimer > 0f)
             {
@@ -56,9 +74,7 @@ namespace DriftMaster.Player
 
         private void OnValidate()
         {
-            snapDistance     = Mathf.Max(0.05f, snapDistance);
-            minGroundNormalY = Mathf.Clamp(minGroundNormalY, 0.1f, 1f);
-            reattachGrace    = Mathf.Max(0f, reattachGrace);
+            reattachGrace = Mathf.Max(0f, reattachGrace);
         }
     }
 }
