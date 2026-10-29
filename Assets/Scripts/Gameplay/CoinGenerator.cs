@@ -14,6 +14,10 @@ namespace DriftMaster.Gameplay
         [Range(0f, 1f)]
         [SerializeField] private float spawnChance = 0.35f;
 
+        private Vector3? lastDir;
+        private Vector3? currentDir;
+        private GameObject pendingSegment;
+
         private void OnEnable()
         {
             if (trackGenerator != null)
@@ -26,13 +30,27 @@ namespace DriftMaster.Gameplay
                 trackGenerator.SegmentSpawned -= OnSegmentSpawned;
         }
 
-        private void OnSegmentSpawned(GameObject segment)
+        private void OnSegmentSpawned(GameObject segment, Vector3 direction)
         {
-            if (segment == null || coinPrefab == null) return;
-            if (Random.value > spawnChance) return;
+            if (coinPrefab == null) return;
+            // The newly spawned segment is the "next" direction for the pending segment.
+            // Decide whether the pending (middle) segment is straight.
+            if (pendingSegment != null && lastDir.HasValue && currentDir.HasValue)
+            {
+                if (lastDir.Value == currentDir.Value && direction == currentDir.Value)
+                {
+                    if (Random.value <= spawnChance)
+                    {
+                        GameObject coin = Instantiate(coinPrefab, pendingSegment.transform);
+                        coin.transform.localPosition = new Vector3(0f, coinHeight, 0f);
+                    }
+                }
+            }
 
-            GameObject coin = Instantiate(coinPrefab, segment.transform);
-            coin.transform.localPosition = new Vector3(0f, coinHeight, 0f);
+            // Advance history.
+            lastDir = currentDir;
+            currentDir = direction;
+            pendingSegment = segment;
         }
     }
 }

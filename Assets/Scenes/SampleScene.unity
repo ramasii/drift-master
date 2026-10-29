@@ -624,7 +624,7 @@ MonoBehaviour:
   trackGenerator: {fileID: 1560497258}
   coinPrefab: {fileID: 6257705305091419858, guid: b01481d9e34767448872242d1071bc5a, type: 3}
   coinHeight: 1.5
-  spawnChance: 0.35
+  spawnChance: 0.6
 --- !u!1 &244444925
 GameObject:
   m_ObjectHideFlags: 0

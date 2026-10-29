@@ -18,7 +18,7 @@ namespace DriftMaster.Track
         private ObjectPool<GameObject> pool;
         private readonly List<GameObject> activeSegments = new List<GameObject>();
 
-        public event Action<GameObject> SegmentSpawned;
+        public event Action<GameObject, Vector3> SegmentSpawned;
 
         private Vector3 nextSpawnPosition;
         private int phaseIndex;
@@ -30,8 +30,27 @@ namespace DriftMaster.Track
         {
             pool = new ObjectPool<GameObject>(
                 createFunc: CreateSegment,
-                actionOnGet: segment => segment.SetActive(true),
-                actionOnRelease: segment => segment.SetActive(false),
+                actionOnGet: segment =>
+                {
+                    // Remove coins from previous use so pooled segments don't carry stale coins.
+                    for (int i = segment.transform.childCount - 1; i >= 0; i--)
+                    {
+                        Transform child = segment.transform.GetChild(i);
+                        if (child.GetComponent("Coin") != null)
+                            Destroy(child.gameObject);
+                    }
+                    segment.SetActive(true);
+                },
+                actionOnRelease: segment =>
+                {
+                    for (int i = segment.transform.childCount - 1; i >= 0; i--)
+                    {
+                        Transform child = segment.transform.GetChild(i);
+                        if (child.GetComponent("Coin") != null)
+                            Destroy(child.gameObject);
+                    }
+                    segment.SetActive(false);
+                },
                 actionOnDestroy: Destroy,
                 collectionCheck: true,
                 defaultCapacity: 20,
@@ -85,7 +104,7 @@ namespace DriftMaster.Track
             segment.transform.SetPositionAndRotation(nextSpawnPosition, rotation);
             activeSegments.Add(segment);
 
-            SegmentSpawned?.Invoke(segment);
+            SegmentSpawned?.Invoke(segment, direction);
 
             nextSpawnPosition += direction * segmentSize;
         }
