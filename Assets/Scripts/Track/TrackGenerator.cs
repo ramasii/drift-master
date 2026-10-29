@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Pool;
@@ -16,6 +17,8 @@ namespace DriftMaster.Track
 
         private ObjectPool<GameObject> pool;
         private readonly List<GameObject> activeSegments = new List<GameObject>();
+
+        public event Action<GameObject> SegmentSpawned;
 
         private Vector3 nextSpawnPosition;
         private int phaseIndex;
@@ -82,6 +85,8 @@ namespace DriftMaster.Track
             segment.transform.SetPositionAndRotation(nextSpawnPosition, rotation);
             activeSegments.Add(segment);
 
+            SegmentSpawned?.Invoke(segment);
+
             nextSpawnPosition += direction * segmentSize;
         }
 
@@ -106,7 +111,7 @@ namespace DriftMaster.Track
 
             if (patternSet.mode == TrackPatternMode.RandomizeSpawn)
             {
-                direction = phase.directions[Random.Range(0, phase.directions.Length)];
+                direction = phase.directions[UnityEngine.Random.Range(0, phase.directions.Length)];
             }
             else
             {
@@ -140,7 +145,7 @@ namespace DriftMaster.Track
                         {
                             do
                             {
-                                phaseIndex = Random.Range(0, patternSet.phases.Length);
+                                phaseIndex = UnityEngine.Random.Range(0, patternSet.phases.Length);
                             }
                             while (phaseIndex == lastPhaseIndex);
                         }
