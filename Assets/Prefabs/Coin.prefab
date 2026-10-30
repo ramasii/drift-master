@@ -85,12 +85,12 @@ MonoBehaviour:
   targetTransform: {fileID: 6148562058042520948}
   renderers:
   - {fileID: 0}
-  spawnStartScale: {x: 0, y: 0, z: 0}
+  spawnStartScale: {x: 1, y: 1, z: 1}
   normalScale: {x: 1, y: 1, z: 1}
   spawnDuration: 0.35
   spawnEase: 27
   enableBobbing: 1
-  bobHeight: 0.25
+  bobHeight: 0.43
   bobDuration: 0.8
   bobEase: 4
   bobLoopType: 1

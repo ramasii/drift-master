@@ -98,10 +98,8 @@ namespace DriftMaster.Track
 
             direction.Normalize();
 
-            Quaternion rotation = Quaternion.LookRotation(direction, Vector3.up);
-
             GameObject segment = pool.Get();
-            segment.transform.SetPositionAndRotation(nextSpawnPosition, rotation);
+            segment.transform.position = nextSpawnPosition;
             activeSegments.Add(segment);
 
             SegmentSpawned?.Invoke(segment, direction);
