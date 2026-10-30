@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 6148562058042520948}
   - component: {fileID: 787103036066423862}
   - component: {fileID: 3961288863404748422}
+  - component: {fileID: 1081698115137922921}
   m_Layer: 0
   m_Name: Coin
   m_TagString: Untagged
@@ -27,9 +28,9 @@ Transform:
   m_GameObject: {fileID: 6257705305091419858}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.5, y: 0.5, z: 0.5}
-  m_ConstrainProportionsScale: 0
+  m_LocalPosition: {x: 0, y: 0.75, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 7301541637305374859}
   m_Father: {fileID: 0}
@@ -68,6 +69,45 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Gameplay.Coin
   value: 1
+  visualJuice: {fileID: 1081698115137922921}
+--- !u!114 &1081698115137922921
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6257705305091419858}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6e576c8b524233644983695279215fb4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Gameplay.CoinVisualJuice
+  targetTransform: {fileID: 6148562058042520948}
+  renderers:
+  - {fileID: 8395798321190443980}
+  spawnStartScale: {x: 0, y: 0, z: 0}
+  normalScale: {x: 1, y: 1, z: 1}
+  spawnDuration: 0.35
+  spawnEase: 27
+  enableBobbing: 1
+  bobHeight: 0.25
+  bobDuration: 0.8
+  bobEase: 4
+  bobLoopType: 1
+  enableRotation: 1
+  rotationEuler: {x: 0, y: 360, z: 0}
+  rotationDuration: 2
+  rotationEase: 1
+  rotateMode: 3
+  collectScale: {x: 1, y: 1, z: 1}
+  collectScaleDuration: 0.15
+  collectScaleEase: 6
+  collectJumpHeight: 3
+  collectJumpDuration: 0.4
+  collectJumpEase: 6
+  fadeOnCollect: 1
+  fadeDuration: 0.3
+  fadeTargetAlpha: 0
 --- !u!1 &6327389237494375943
 GameObject:
   m_ObjectHideFlags: 0
