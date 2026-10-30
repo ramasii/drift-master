@@ -3062,9 +3062,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.CarVisualJuice
   carController: {fileID: 2001442853014091793}
   carModel: {fileID: 3377245786652639471}
-  driftAngleOffset: 10
-  driftEnterDuration: 0.2
-  driftExitDuration: 0.25
+  driftAngleOffset: 18.69
+  driftEnterDuration: 0.35
+  driftExitDuration: 0.35
   driftCurve:
     serializedVersion: 2
     m_Curve:
@@ -3094,21 +3094,30 @@ MonoBehaviour:
     m_Curve:
     - serializedVersion: 3
       time: 0
-      value: 0
-      inSlope: 0
-      outSlope: 0
+      value: -0.002105713
+      inSlope: -3.7023869
+      outSlope: -3.7023869
       tangentMode: 0
       weightedMode: 0
       inWeight: 0
-      outWeight: 0
+      outWeight: 0.06367391
+    - serializedVersion: 3
+      time: 0.42704287
+      value: 1.5755632
+      inSlope: 2.1270669
+      outSlope: 2.1270669
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.33333334
+      outWeight: 0.33333334
     - serializedVersion: 3
       time: 1
-      value: 1
-      inSlope: 0
-      outSlope: 0
+      value: 0.9964905
+      inSlope: -0.28582603
+      outSlope: -0.28582603
       tangentMode: 0
       weightedMode: 0
-      inWeight: 0
+      inWeight: 0.3635996
       outWeight: 0
     m_PreInfinity: 2
     m_PostInfinity: 2

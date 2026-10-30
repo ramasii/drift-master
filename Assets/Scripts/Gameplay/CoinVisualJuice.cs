@@ -17,6 +17,10 @@ namespace DriftMaster.Gameplay
         [Tooltip("Renderers to affect (e.g., fading on collect). Defaults to all child renderers if empty.")]
         [SerializeField] private Renderer[] renderers;
 
+        [Header("Idle Particle VFX")]
+        [Tooltip("Looping particle system active while coin is idling.")]
+        [SerializeField] private ParticleSystem idleParticles;
+
         [Header("Spawn Pop-in")]
         [SerializeField] private Vector3 spawnStartScale = Vector3.zero;
         [SerializeField] private Vector3 normalScale = new Vector3(0.5f, 0.5f, 0.5f);
@@ -57,7 +61,8 @@ namespace DriftMaster.Gameplay
         private void Reset()
         {
             targetTransform = transform;
-            renderers = GetComponentsInChildren<Renderer>();
+            renderers = System.Array.FindAll(GetComponentsInChildren<Renderer>(), r => !(r is ParticleSystemRenderer));
+            idleParticles = GetComponentInChildren<ParticleSystem>();
             normalScale = transform.localScale;
             collectScale = transform.localScale * 1.4f;
         }
@@ -88,7 +93,12 @@ namespace DriftMaster.Gameplay
 
             if (renderers == null || renderers.Length == 0)
             {
-                renderers = GetComponentsInChildren<Renderer>();
+                renderers = System.Array.FindAll(GetComponentsInChildren<Renderer>(), r => !(r is ParticleSystemRenderer));
+            }
+
+            if (idleParticles == null)
+            {
+                idleParticles = GetComponentInChildren<ParticleSystem>();
             }
 
             if (renderers != null && renderers.Length > 0)
@@ -140,6 +150,12 @@ namespace DriftMaster.Gameplay
                     .SetLoops(-1, LoopType.Restart)
                     .SetEase(rotationEase);
             }
+
+            if (idleParticles != null)
+            {
+                idleParticles.Clear();
+                idleParticles.Play();
+            }
         }
 
         /// <summary>
@@ -153,6 +169,11 @@ namespace DriftMaster.Gameplay
             Vector3 currentPos = targetTransform.localPosition;
             targetTransform.DOScale(collectScale, collectScaleDuration).SetEase(collectScaleEase);
             targetTransform.DOLocalMoveY(currentPos.y + collectJumpHeight, collectJumpDuration).SetEase(collectJumpEase);
+
+            if (idleParticles != null)
+            {
+                idleParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            }
 
             if (fadeOnCollect && renderers != null)
             {
@@ -205,6 +226,11 @@ namespace DriftMaster.Gameplay
                         r.material.DOKill();
                     }
                 }
+            }
+
+            if (idleParticles != null)
+            {
+                idleParticles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             }
         }
     }
