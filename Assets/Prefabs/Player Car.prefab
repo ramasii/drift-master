@@ -2477,6 +2477,38 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
+--- !u!1 &4361888663829657111
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3377245786652639471}
+  m_Layer: 0
+  m_Name: Car Model
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &3377245786652639471
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4361888663829657111}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 8453786100190438410}
+  m_Father: {fileID: 1533274896895166968}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &5174255790648965530
 GameObject:
   m_ObjectHideFlags: 0
@@ -2788,7 +2820,7 @@ Transform:
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
-  - {fileID: 8453786100190438410}
+  - {fileID: 3377245786652639471}
   - {fileID: 8232712029049094925}
   - {fileID: 730722531346027494}
   m_Father: {fileID: 0}
@@ -2812,8 +2844,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 0.74930996, z: 2.019692}
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Size: {x: 1.6182168, y: 0.74930996, z: 2.964334}
+  m_Center: {x: 0, y: 0, z: 0.1203776}
 --- !u!54 &3595385395129707066
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2866,6 +2898,58 @@ MonoBehaviour:
   driftHangover: 0.4
   groundProbe: {fileID: 382222073771040683}
   fallKillY: -20
+  carModel: {fileID: 3377245786652639471}
+  driftAngleOffset: 10
+  driftEnterDuration: 0.27
+  driftExitDuration: 0.2
+  driftCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: -0.9185233
+      outSlope: -0.9185233
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.10178119
+    - serializedVersion: 3
+      time: 1.002594
+      value: 1
+      inSlope: -0.9012745
+      outSlope: -0.9012745
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.18180989
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  driftReturnCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: -0.808421
+      outSlope: -0.808421
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0.12760417
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: -0.6340556
+      outSlope: -0.6340556
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0.1328125
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
   isDrifting: 0
 --- !u!114 &3397917015266261217
 MonoBehaviour:
@@ -3417,7 +3501,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9086629106963726000}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: -0, z: -0, w: 1}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: -0.439, z: 0}
   m_LocalScale: {x: 0.79, y: 0.79, z: 0.79}
   m_ConstrainProportionsScale: 1
@@ -3428,7 +3512,7 @@ Transform:
   - {fileID: 3239335648655490490}
   - {fileID: 8911173596725666926}
   - {fileID: 6634856776177084833}
-  m_Father: {fileID: 1533274896895166968}
+  m_Father: {fileID: 3377245786652639471}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &4827359889673382831
 MeshFilter:

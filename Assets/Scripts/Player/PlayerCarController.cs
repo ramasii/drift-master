@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 using System;
+using DG.Tweening;
 
 namespace DriftMaster.Player
 {
@@ -31,6 +32,20 @@ namespace DriftMaster.Player
         [Tooltip("Di bawah Y ini mobil dibekukan, menunggu GameManager 处理 player jatuh.")]
         [SerializeField] private float fallKillY = -20f;
 
+        [Header("Visual Drift Juice (DOTween)")]
+        [Tooltip("Transform car model (visual) yang akan dimiringkan rotasinya saat drift.")]
+        [SerializeField] private Transform carModel;
+        [Tooltip("Tambahan rotasi (derajat) pada visual car model saat drifting. Contoh: 10 derajat saat drift ke sumbu X+.")]
+        [SerializeField] private float driftAngleOffset = 10f;
+        [Tooltip("Durasi transisi rotasi saat mulai drifting.")]
+        [SerializeField] private float driftEnterDuration = 0.2f;
+        [Tooltip("Durasi transisi rotasi saat berhenti drifting (kembali ke 0).")]
+        [SerializeField] private float driftExitDuration = 0.25f;
+        [Tooltip("Kurva interpolasi rotasi saat mulai drifting.")]
+        [SerializeField] private AnimationCurve driftCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+        [Tooltip("Kurva interpolasi rotasi saat kembali normal (0). Jika kosong, akan menggunakan driftCurve.")]
+        [SerializeField] private AnimationCurve driftReturnCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
+
         private Rigidbody rb;
         [SerializeField] private bool isDrifting;
         private float driftTimer;
@@ -44,8 +59,20 @@ namespace DriftMaster.Player
         public event Action<bool> GroundedChanged; // hook untuk UI/GameManager
         public event Action FellOutOfTrack;
 
-        RigidbodyConstraints baseConstraints;
-        float restHeightY;
+        private RigidbodyConstraints baseConstraints;
+        private float restHeightY;
+
+        private Tween driftTween;
+        private float currentVisualAngleOffset;
+        private Vector3 initialModelLocalEuler;
+
+        private void Reset()
+        {
+            if (carModel == null)
+            {
+                carModel = transform.Find("Car Model");
+            }
+        }
 
         private void Awake()
         {
@@ -57,6 +84,16 @@ namespace DriftMaster.Player
             if (groundProbe == null) groundProbe = GetComponent<TrackGroundProbe>();
             baseConstraints = rb.constraints;   // 84: FreezePositionY | FreezeRotationX | FreezeRotationZ
             restHeightY     = transform.position.y;
+
+            if (carModel == null)
+            {
+                carModel = transform.Find("Car Model");
+            }
+
+            if (carModel != null)
+            {
+                initialModelLocalEuler = carModel.localEulerAngles;
+            }
         }
 
         private void OnValidate()
@@ -68,6 +105,19 @@ namespace DriftMaster.Player
                 driftSlipThreshold - 1f);
             minDriftSpeed = Mathf.Max(0f, minDriftSpeed);
             driftHangover = Mathf.Max(0f, driftHangover);
+
+            driftEnterDuration = Mathf.Max(0.01f, driftEnterDuration);
+            driftExitDuration = Mathf.Max(0.01f, driftExitDuration);
+
+            if (carModel == null)
+            {
+                carModel = transform.Find("Car Model");
+            }
+        }
+
+        private void Update()
+        {
+            UpdateVisualDriftJuice();
         }
 
         private void OnDisable()
@@ -76,6 +126,12 @@ namespace DriftMaster.Player
             driftTimer = 0f;
             SlipAngle = 0f;
             Speed = 0f;
+            ResetVisualDriftJuice();
+        }
+
+        private void OnDestroy()
+        {
+            KillDriftTween();
         }
 
         private void FixedUpdate()
@@ -121,6 +177,99 @@ namespace DriftMaster.Player
             ApplyPhysicsMovement(newRotation);
         }
 
+        /// <summary>
+        /// Memperbarui animasi visual kemiringan rotasi car model saat drifting menggunakan DOTween.
+        /// </summary>
+        private void UpdateVisualDriftJuice()
+        {
+            if (carModel == null) return;
+
+            float targetOffset = 0f;
+            if (isDrifting && IsGrounded && !HasFallen)
+            {
+                targetOffset = driftAngleOffset * GetDriftDirection();
+            }
+
+            // Hanya jalankan tween jika target rotasi offset berubah
+            if (Mathf.Abs(targetOffset - currentVisualAngleOffset) > 0.01f)
+            {
+                currentVisualAngleOffset = targetOffset;
+                KillDriftTween();
+
+                bool enteringDrift = Mathf.Abs(targetOffset) > 0.01f;
+                float duration = enteringDrift ? driftEnterDuration : driftExitDuration;
+                AnimationCurve activeCurve = enteringDrift 
+                    ? (driftCurve != null && driftCurve.length > 0 ? driftCurve : AnimationCurve.EaseInOut(0f, 0f, 1f, 1f))
+                    : (driftReturnCurve != null && driftReturnCurve.length > 0 ? driftReturnCurve : driftCurve);
+
+                Vector3 targetEuler = new Vector3(
+                    initialModelLocalEuler.x,
+                    initialModelLocalEuler.y + targetOffset,
+                    initialModelLocalEuler.z);
+
+                driftTween = carModel.DOLocalRotate(targetEuler, duration, RotateMode.Fast);
+
+                if (activeCurve != null && activeCurve.length > 0)
+                {
+                    driftTween.SetEase(activeCurve);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Menentukan arah belok/drift: +1 untuk belok ke kanan / sumbu X+, -1 untuk belok ke kiri / sumbu Z+.
+        /// </summary>
+        private float GetDriftDirection()
+        {
+            bool held = IsDriftInputHeld();
+            float targetYaw = held ? heldYaw : releasedYaw;
+            float currentYaw = rb != null ? rb.rotation.eulerAngles.y : transform.eulerAngles.y;
+            float deltaYaw = Mathf.DeltaAngle(currentYaw, targetYaw);
+
+            if (Mathf.Abs(deltaYaw) > 1f)
+            {
+                return Mathf.Sign(deltaYaw);
+            }
+
+            Vector3 flatVelocity = GetHorizontalVelocity();
+            if (flatVelocity.sqrMagnitude > 0.01f)
+            {
+                Vector3 forward = transform.forward;
+                float crossY = Vector3.Cross(flatVelocity, forward).y;
+                if (Mathf.Abs(crossY) > 0.01f)
+                {
+                    return Mathf.Sign(crossY);
+                }
+            }
+
+            return held ? Mathf.Sign(heldYaw - releasedYaw) : Mathf.Sign(releasedYaw - heldYaw);
+        }
+
+        /// <summary>
+        /// Menghentikan tween drift aktif jika ada.
+        /// </summary>
+        private void KillDriftTween()
+        {
+            if (driftTween != null && driftTween.IsActive())
+            {
+                driftTween.Kill();
+            }
+            driftTween = null;
+        }
+
+        /// <summary>
+        /// Mengembalikan rotasi visual car model ke rotasi awal.
+        /// </summary>
+        private void ResetVisualDriftJuice()
+        {
+            KillDriftTween();
+            currentVisualAngleOffset = 0f;
+            if (carModel != null)
+            {
+                carModel.localEulerAngles = initialModelLocalEuler;
+            }
+        }
+
         private bool IsDriftInputHeld()
         {
             return
@@ -146,7 +295,7 @@ namespace DriftMaster.Player
         private float GetSlipAngle(
             Quaternion rotation, Vector3 horizontalVelocity, float speed)
         {
-            if (speed <= 0.001f)
+            if (speed <= 0.01f)
                 return 0f;
 
             Vector3 forward = rotation * Vector3.forward;
@@ -210,6 +359,7 @@ namespace DriftMaster.Player
             rb.constraints = baseConstraints;   // berhenti jatuh di killY
             rb.linearVelocity = Vector3.zero;
             rb.angularVelocity = Vector3.zero;
+            ResetVisualDriftJuice();
             FellOutOfTrack?.Invoke();           // hook untuk GameManager nanti
         }
     }
