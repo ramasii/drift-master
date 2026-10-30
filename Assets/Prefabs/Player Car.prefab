@@ -2800,6 +2800,9 @@ GameObject:
   - component: {fileID: 1204450637099849166}
   - component: {fileID: 359750354640732932}
   - component: {fileID: 592912337841110093}
+  - component: {fileID: 861668781021676496}
+  - component: {fileID: 553690192858412443}
+  - component: {fileID: 4949353921911686630}
   m_Layer: 0
   m_Name: Player Car
   m_TagString: Untagged
@@ -2885,6 +2888,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7703ce68e126a3148b79454e45d4ab84, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.PlayerCarController
+  inputReader: {fileID: 553690192858412443}
+  driftDetector: {fileID: 4949353921911686630}
+  groundProbe: {fileID: 382222073771040683}
   acceleration: 20
   maxSpeed: 15
   rotationSpeed: 360
@@ -2892,65 +2898,7 @@ MonoBehaviour:
   releasedYaw: 0
   normalGrip: 10
   driftGrip: 1
-  driftSlipThreshold: 15
-  driftSlipReleaseAngle: 8
-  minDriftSpeed: 1
-  driftHangover: 0.4
-  groundProbe: {fileID: 382222073771040683}
   fallKillY: -20
-  carModel: {fileID: 3377245786652639471}
-  driftAngleOffset: 10
-  driftEnterDuration: 0.27
-  driftExitDuration: 0.2
-  driftCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: -0.9185233
-      outSlope: -0.9185233
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.10178119
-    - serializedVersion: 3
-      time: 1.002594
-      value: 1
-      inSlope: -0.9012745
-      outSlope: -0.9012745
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.18180989
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  driftReturnCurve:
-    serializedVersion: 2
-    m_Curve:
-    - serializedVersion: 3
-      time: 0
-      value: 0
-      inSlope: -0.808421
-      outSlope: -0.808421
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0
-      outWeight: 0.12760417
-    - serializedVersion: 3
-      time: 1
-      value: 1
-      inSlope: -0.6340556
-      outSlope: -0.6340556
-      tangentMode: 0
-      weightedMode: 0
-      inWeight: 0.1328125
-      outWeight: 0
-    m_PreInfinity: 2
-    m_PostInfinity: 2
-    m_RotationOrder: 4
-  isDrifting: 0
 --- !u!114 &3397917015266261217
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -3091,7 +3039,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6126152fa27e0554192c4956b9cda141, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Audio.DriftAudioController
-  carController: {fileID: 0}
+  carController: {fileID: 2001442853014091793}
+  inputReader: {fileID: 553690192858412443}
   driftClip: {fileID: 8300000, guid: 2353e2862539a3248baa9ab696d5e12c, type: 3}
   minPitch: 0.8
   maxPitch: 1.6
@@ -3099,6 +3048,101 @@ MonoBehaviour:
   maxSlipAngle: 60
   referenceMaxSpeed: 15
   slipWeight: 0.6
+--- !u!114 &861668781021676496
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5504275106718023224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 434213bbde6bc0f439fd0027f259234f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.CarVisualJuice
+  carController: {fileID: 2001442853014091793}
+  carModel: {fileID: 3377245786652639471}
+  driftAngleOffset: 10
+  driftEnterDuration: 0.2
+  driftExitDuration: 0.25
+  driftCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+  driftReturnCurve:
+    serializedVersion: 2
+    m_Curve:
+    - serializedVersion: 3
+      time: 0
+      value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 1
+      value: 1
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    m_PreInfinity: 2
+    m_PostInfinity: 2
+    m_RotationOrder: 4
+--- !u!114 &553690192858412443
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5504275106718023224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f9692e3c7aaf08a4999361fd5cc03ebf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.CarInputReader
+  steerAction: {fileID: 0}
+--- !u!114 &4949353921911686630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5504275106718023224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2ddde961233376e41a9d864921e10286, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.CarDriftDetector
+  rb: {fileID: 3595385395129707066}
+  driftSlipThreshold: 15
+  driftSlipReleaseAngle: 8
+  minDriftSpeed: 1
+  driftHangover: 0.4
 --- !u!1 &7237269129602551798
 GameObject:
   m_ObjectHideFlags: 0

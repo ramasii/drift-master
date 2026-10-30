@@ -1,13 +1,12 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using DriftMaster.Player;
 
 namespace DriftMaster.Audio
 {
     /// <summary>
     /// Plays a drifting SFX as a one-shot when the player starts holding or
-    /// releasing the left mouse button (or touch). Pitch is mapped from drift
-    /// intensity at the moment of trigger. Does NOT loop during continuous drift.
+    /// releasing drift/steer input. Pitch is mapped from drift intensity at the moment of trigger.
+    /// Subscribes to CarInputReader events instead of polling hardware.
     /// </summary>
     [RequireComponent(typeof(AudioSource))]
     [DisallowMultipleComponent]
@@ -15,6 +14,7 @@ namespace DriftMaster.Audio
     {
         [Header("References")]
         [SerializeField] private PlayerCarController carController;
+        [SerializeField] private CarInputReader inputReader;
 
         [Header("Drift SFX Clip (one-shot)")]
         [SerializeField] private AudioClip driftClip;
@@ -36,10 +36,20 @@ namespace DriftMaster.Audio
 
         private AudioSource source;
 
+        private void Reset()
+        {
+            if (carController == null)
+                carController = GetComponent<PlayerCarController>();
+            if (inputReader == null)
+                inputReader = GetComponent<CarInputReader>();
+        }
+
         private void Awake()
         {
             if (carController == null)
                 carController = GetComponent<PlayerCarController>();
+            if (inputReader == null)
+                inputReader = GetComponent<CarInputReader>();
 
             source = GetComponent<AudioSource>();
             if (driftClip != null)
@@ -52,38 +62,27 @@ namespace DriftMaster.Audio
             source.volume = 1f;
         }
 
-        private void Update()
+        private void OnEnable()
         {
-            if (carController == null) return;
-
-            // Detect input edges for both mouse and touchscreen
-            bool pressedThisFrame = IsDriftInputPressedThisFrame();
-            bool releasedThisFrame = IsDriftInputReleasedThisFrame();
-
-            // Play SFX only on input transitions, not while continuously held
-            if (pressedThisFrame || releasedThisFrame)
+            if (inputReader != null)
             {
-                PlayDriftSfx();
+                inputReader.SteerStarted += PlayDriftSfx;
+                inputReader.SteerCanceled += PlayDriftSfx;
             }
         }
 
-        private bool IsDriftInputPressedThisFrame()
+        private void OnDisable()
         {
-            return
-                (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) ||
-                (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame);
-        }
-
-        private bool IsDriftInputReleasedThisFrame()
-        {
-            return
-                (Mouse.current != null && Mouse.current.leftButton.wasReleasedThisFrame) ||
-                (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasReleasedThisFrame);
+            if (inputReader != null)
+            {
+                inputReader.SteerStarted -= PlayDriftSfx;
+                inputReader.SteerCanceled -= PlayDriftSfx;
+            }
         }
 
         private void PlayDriftSfx()
         {
-            if (source == null || driftClip == null) return;
+            if (source == null || driftClip == null || carController == null) return;
 
             // Calculate pitch based on current drift intensity
             float slip = carController.SlipAngle;
@@ -106,6 +105,11 @@ namespace DriftMaster.Audio
             maxSlipAngle = Mathf.Max(minSlipAngle + 0.01f, maxSlipAngle);
             referenceMaxSpeed = Mathf.Max(0.01f, referenceMaxSpeed);
             slipWeight = Mathf.Clamp01(slipWeight);
+
+            if (carController == null)
+                carController = GetComponent<PlayerCarController>();
+            if (inputReader == null)
+                inputReader = GetComponent<CarInputReader>();
         }
     }
 }
