@@ -2422,7 +2422,7 @@ MonoBehaviour:
   visualJuice: {fileID: 1081698115137922921}
   audioSource: {fileID: 3641455021013365911}
   collectClip: {fileID: 8300000, guid: 90f141d286ed9414d83af29390a2459c, type: 3}
-  volume: 0.7
+  volume: 0.372
   basePitch: 1
   randomPitchVariance: 0.05
   enableComboPitch: 1
