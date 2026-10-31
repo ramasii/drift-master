@@ -2502,7 +2502,7 @@ Transform:
   m_GameObject: {fileID: 4361888663829657111}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: -0.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -2952,9 +2952,9 @@ AudioSource:
   Priority: 128
   DopplerLevel: 1
   MinDistance: 1
-  MaxDistance: 500
+  MaxDistance: 35
   Pan2D: 0
-  rolloffMode: 0
+  rolloffMode: 2
   BypassEffects: 0
   BypassListenerEffects: 0
   BypassReverbZones: 0
@@ -3178,7 +3178,7 @@ Transform:
   m_GameObject: {fileID: 7237269129602551798}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.70710707, w: 0.7071066}
-  m_LocalPosition: {x: -0.24834985, y: -0.334, z: 0.003000021}
+  m_LocalPosition: {x: -0.248, y: -0.174, z: 0.003000021}
   m_LocalScale: {x: 0.8096411, y: 0.12707298, z: 0.7862352}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3412,7 +3412,7 @@ Transform:
   m_GameObject: {fileID: 8703026141026374465}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: 0.70710707, w: 0.7071066}
-  m_LocalPosition: {x: 0.24835056, y: -0.33399993, z: 0.003000021}
+  m_LocalPosition: {x: 0.2487005, y: -0.174, z: 0.003000021}
   m_LocalScale: {x: 0.8096411, y: 0.12707298, z: 0.7862352}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -3555,9 +3555,9 @@ Transform:
   m_GameObject: {fileID: 9086629106963726000}
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: -0.439, z: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 0.79, y: 0.79, z: 0.79}
-  m_ConstrainProportionsScale: 1
+  m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 9173463952116240637}
   - {fileID: 1097669338885453222}
