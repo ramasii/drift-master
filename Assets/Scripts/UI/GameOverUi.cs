@@ -7,11 +7,13 @@ namespace DriftMaster.UI
 {
     /// <summary>
     /// View component for the game over panel.
+    /// Visibility is controlled by <see cref="UiScreenManager"/>.
     /// </summary>
-    public class GameOverUi : MonoBehaviour
+    public class GameOverUi : UiPanel
     {
         [SerializeField] private TMP_Text finalScoreText;
         [SerializeField] private TMP_Text highScoreText;
+        [SerializeField] private TMP_Text coinScoreText;
         [SerializeField] private Button restartButton;
         [SerializeField] private Button mainMenuButton;
 
@@ -29,13 +31,11 @@ namespace DriftMaster.UI
             bound = true;
         }
 
-        public void Show(float finalScore, int highScore)
+        public void SetResult(float finalScore, int highScore, int coins = 0)
         {
-            if (finalScoreText != null) finalScoreText.text = "Final Score: " + Mathf.FloorToInt(finalScore);
+            if (finalScoreText != null) finalScoreText.text = "Score: " + Mathf.FloorToInt(finalScore);
             if (highScoreText != null) highScoreText.text = "High Score: " + highScore;
-            gameObject.SetActive(true);
+            if (coinScoreText != null) coinScoreText.text = coins.ToString();
         }
-
-        public void Hide() => gameObject.SetActive(false);
     }
 }

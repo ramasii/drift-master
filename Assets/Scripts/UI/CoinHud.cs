@@ -5,19 +5,19 @@ using DriftMaster.Scoring;
 namespace DriftMaster.UI
 {
     /// <summary>
-    /// HUD showing collected coin count during play.
+    /// HUD text showing collected coin count during play.
+    /// Visibility is controlled by <see cref="UiScreenManager"/>.
     /// </summary>
     public class CoinHud : MonoBehaviour
     {
         [SerializeField] private CoinCounter coinCounter;
         [SerializeField] private TMP_Text coinText;
 
-        public void Show() => gameObject.SetActive(true);
-        public void Hide() => gameObject.SetActive(false);
-
         private void OnEnable()
         {
-            if (coinCounter != null) coinCounter.Changed += OnChanged;
+            if (coinCounter == null) return;
+            coinCounter.Changed += OnChanged;
+            UpdateText(coinCounter.Count);
         }
 
         private void OnDisable()
@@ -34,7 +34,7 @@ namespace DriftMaster.UI
 
         private void UpdateText(int count)
         {
-            if (coinText != null) coinText.text = "Coins: " + count;
+            if (coinText != null) coinText.text = "" + count;
         }
     }
 }

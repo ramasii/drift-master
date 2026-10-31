@@ -12,7 +12,8 @@ namespace DriftMaster.Game
 
         [SerializeField] private PlayerCarController player;
         [SerializeField] private ScoreTracker scoreTracker;
-        [SerializeField] private ScoreHud scoreHud;
+        [SerializeField] private CoinCounter coinCounter;
+        [SerializeField] private UiScreenManager uiScreens;
         [SerializeField] private GameOverUi gameOverUi;
 
         public RoundState State { get; private set; } = RoundState.Playing;
@@ -31,17 +32,17 @@ namespace DriftMaster.Game
 
         private void Start()
         {
-            scoreTracker?.StartTracking();
-            scoreHud?.Show();
-            gameOverUi?.Hide();
-            gameOverUi?.Bind(this);
+            if (scoreTracker != null) scoreTracker.StartTracking();
+            if (gameOverUi != null) gameOverUi.Bind(this);
+            if (uiScreens != null) uiScreens.ShowHud();
         }
 
         private void OnFell()
         {
             if (State != RoundState.Playing) return;
             State = RoundState.GameOver;
-            scoreTracker?.Stop();
+            if (scoreTracker != null) scoreTracker.Stop();
+
             int final = Mathf.FloorToInt(scoreTracker != null ? scoreTracker.CurrentScore : 0f);
             int high = PlayerPrefs.GetInt("HighScore", 0);
             if (final > high)
@@ -50,8 +51,12 @@ namespace DriftMaster.Game
                 PlayerPrefs.SetInt("HighScore", high);
                 PlayerPrefs.Save();
             }
-            gameOverUi?.Show(final, high);
-            scoreHud?.Hide();
+            int coins = coinCounter != null ? coinCounter.Count : (CoinCounter.Instance != null ? CoinCounter.Instance.Count : 0);
+
+            if (gameOverUi == null) return;
+            gameOverUi.SetResult(final, high, coins);
+            if (uiScreens != null) uiScreens.OpenPanel(gameOverUi);
+            else gameOverUi.Open();
         }
 
         public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
