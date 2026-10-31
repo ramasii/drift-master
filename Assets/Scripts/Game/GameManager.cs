@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 using DriftMaster.Player;
 using DriftMaster.Scoring;
 using DriftMaster.UI;
@@ -8,39 +9,69 @@ namespace DriftMaster.Game
 {
     public class GameManager : MonoBehaviour
     {
-        public enum RoundState { Playing, GameOver }
+        public enum RoundState { Playing, Paused, GameOver }
 
         [SerializeField] private PlayerCarController player;
         [SerializeField] private ScoreTracker scoreTracker;
         [SerializeField] private CoinCounter coinCounter;
         [SerializeField] private UiScreenManager uiScreens;
         [SerializeField] private GameOverUi gameOverUi;
+        [SerializeField] private PauseMenuUi pauseMenuUi;
+        [SerializeField] private Button pauseButton;
 
         public RoundState State { get; private set; } = RoundState.Playing;
 
-        private void Awake() => State = RoundState.Playing;
+        private void Awake()
+        {
+            State = RoundState.Playing;
+            Time.timeScale = 1f;
+        }
 
         private void OnEnable()
         {
             if (player != null) player.FellOutOfTrack += OnFell;
+            if (pauseButton != null) pauseButton.onClick.AddListener(Pause);
         }
 
         private void OnDisable()
         {
             if (player != null) player.FellOutOfTrack -= OnFell;
+            if (pauseButton != null) pauseButton.onClick.RemoveListener(Pause);
         }
+
+        private void OnDestroy() => Time.timeScale = 1f;
 
         private void Start()
         {
             if (scoreTracker != null) scoreTracker.StartTracking();
             if (gameOverUi != null) gameOverUi.Bind(this);
+            if (pauseMenuUi != null) pauseMenuUi.Bind(this);
             if (uiScreens != null) uiScreens.ShowHud();
+        }
+
+        public void Pause()
+        {
+            if (State != RoundState.Playing || pauseMenuUi == null) return;
+            State = RoundState.Paused;
+            Time.timeScale = 0f;
+            if (uiScreens != null) uiScreens.OpenPanel(pauseMenuUi);
+            else pauseMenuUi.Open();
+        }
+
+        public void Resume()
+        {
+            if (State != RoundState.Paused) return;
+            State = RoundState.Playing;
+            Time.timeScale = 1f;
+            if (uiScreens != null) uiScreens.ShowHud();
+            else pauseMenuUi.Close();
         }
 
         private void OnFell()
         {
-            if (State != RoundState.Playing) return;
+            if (State == RoundState.GameOver) return;
             State = RoundState.GameOver;
+            Time.timeScale = 1f;
             if (scoreTracker != null) scoreTracker.Stop();
 
             int final = Mathf.FloorToInt(scoreTracker != null ? scoreTracker.CurrentScore : 0f);
@@ -59,8 +90,16 @@ namespace DriftMaster.Game
             else gameOverUi.Open();
         }
 
-        public void Restart() => SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        public void Restart()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
 
-        public void MainMenu() => SceneManager.LoadScene(SceneNames.MainMenu);
+        public void MainMenu()
+        {
+            Time.timeScale = 1f;
+            SceneManager.LoadScene(SceneNames.MainMenu);
+        }
     }
 }
