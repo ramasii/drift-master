@@ -12,10 +12,10 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fbc1ac6be6a73914194518aa8e26fed3, type: 3}
   m_Name: SceneTransitionConfig
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Transition.SceneTransitionConfig
-  direction: 0
-  wipeColor: {r: 0, g: 0, b: 0, a: 1}
+  direction: 2
+  wipeColor: {r: 0.26666668, g: 0.7960785, b: 0.19607845, a: 1}
   coverDuration: 0.45
   revealDuration: 0.45
   holdDuration: 0.1
-  coverEase: 10
+  coverEase: 3
   revealEase: 10
