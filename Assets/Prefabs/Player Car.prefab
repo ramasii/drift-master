@@ -2803,6 +2803,7 @@ GameObject:
   - component: {fileID: 861668781021676496}
   - component: {fileID: 553690192858412443}
   - component: {fileID: 4949353921911686630}
+  - component: {fileID: 943554349202895110}
   m_Layer: 0
   m_Name: Player Car
   m_TagString: Untagged
@@ -3152,6 +3153,27 @@ MonoBehaviour:
   driftSlipReleaseAngle: 8
   minDriftSpeed: 1
   driftHangover: 0.4
+--- !u!114 &943554349202895110
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5504275106718023224}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f880b642ad48a5a46b519480af886584, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.Player.CarIdleShake
+  carController: {fileID: 2001442853014091793}
+  carModel: {fileID: 3377245786652639471}
+  shakeDuration: 0.2
+  shakeStrengthX: 0.01
+  shakeStrengthY: 0.05
+  shakeStrengthZ: 0.01
+  vibrato: 8
+  randomness: 90
+  fadeOut: 1
 --- !u!1 &7237269129602551798
 GameObject:
   m_ObjectHideFlags: 0

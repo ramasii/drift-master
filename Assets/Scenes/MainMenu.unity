@@ -288,6 +288,18 @@ PrefabInstance:
       propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 943554349202895110, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+      propertyPath: shakeStrengthX
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 943554349202895110, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+      propertyPath: shakeStrengthY
+      value: 0.03
+      objectReference: {fileID: 0}
+    - target: {fileID: 943554349202895110, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+      propertyPath: shakeStrengthZ
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1204450637099849166, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
       propertyPath: m_Enabled
       value: 0
