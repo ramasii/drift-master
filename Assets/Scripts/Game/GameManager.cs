@@ -5,6 +5,7 @@ using DriftMaster.Player;
 using DriftMaster.Scoring;
 using DriftMaster.Transition;
 using DriftMaster.UI;
+using DriftMaster.Platform;
 
 namespace DriftMaster.Game
 {
@@ -48,6 +49,7 @@ namespace DriftMaster.Game
             if (gameOverUi != null) gameOverUi.Bind(this);
             if (pauseMenuUi != null) pauseMenuUi.Bind(this);
             if (uiScreens != null) uiScreens.ShowHud();
+            BridgeBootstrap.SendGameReady();
         }
 
         public void Pause()
@@ -76,14 +78,21 @@ namespace DriftMaster.Game
             if (scoreTracker != null) scoreTracker.Stop();
 
             int final = Mathf.FloorToInt(scoreTracker != null ? scoreTracker.CurrentScore : 0f);
-            int high = PlayerPrefs.GetInt("HighScore", 0);
+            int high = BridgeSave.HighScore;
             if (final > high)
             {
                 high = final;
-                PlayerPrefs.SetInt("HighScore", high);
-                PlayerPrefs.Save();
+                BridgeSave.SaveHighScore(high);
             }
             int coins = coinCounter != null ? coinCounter.Count : (CoinCounter.Instance != null ? CoinCounter.Instance.Count : 0);
+            BridgeSave.AddCoins(coins);
+
+#if UNITY_WEBGL
+            if (Playgama.Bridge.advertisement != null && Playgama.Bridge.advertisement.isInterstitialSupported)
+            {
+                Playgama.Bridge.advertisement.ShowInterstitial("level_completed");
+            }
+#endif
 
             if (gameOverUi == null) return;
             gameOverUi.SetResult(final, high, coins);
