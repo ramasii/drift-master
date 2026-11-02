@@ -10,6 +10,13 @@
       },
       "hash": "ee41f526638d140467d510b4b07df7b41ab5c555"
     },
+    "com.playgama.bridge": {
+      "version": "https://github.com/playgama/bridge-unity.git",
+      "depth": 0,
+      "source": "git",
+      "dependencies": {},
+      "hash": "223318ac8d9d9991e938d65bc06228216cee56cc"
+    },
     "com.unity.2d.sprite": {
       "version": "1.0.0",
       "depth": 0,
