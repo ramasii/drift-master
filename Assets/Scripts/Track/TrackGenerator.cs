@@ -5,6 +5,13 @@ using UnityEngine.Pool;
 
 namespace DriftMaster.Track
 {
+    /// <summary>
+    /// Builds the endless drift track by pulling segments from a pool and placing them
+    /// along the next pattern direction. Spawns are paced by <see cref="spawnInterval"/>,
+    /// except for the very first segment which appears immediately. While the initial fill
+    /// (up to <see cref="targetActiveSegments"/>) is running with <see cref="animateInitialSpawn"/>,
+    /// the rise animation plays without its start delay.
+    /// </summary>
     public class TrackGenerator : MonoBehaviour
     {
         [SerializeField] private GameObject trackPrefab;
@@ -13,7 +20,16 @@ namespace DriftMaster.Track
         [SerializeField] private float segmentSize = 10f;
         [SerializeField] private int targetActiveSegments = 12;
         [SerializeField] private int minimumActiveSegments = 4;
+        [SerializeField] private int initialSegments = 5;
         [SerializeField] private float despawnDistance = 30f;
+        [Header("Spawn Timing")]
+        [Tooltip("Jeda antar spawn/reuse segmen track (detik). Segmen pertama selalu muncul tanpa jeda, " +
+                 "segmen berikutnya termasuk saat pengisian awal menunggu selama ini. " +
+                 "Jangan melebihi waktu tempuh satu segmen (segmentSize / maxSpeed) agar track tidak tertinggal.")]
+        [SerializeField] private float spawnInterval = 0.25f;
+
+        [Tooltip("Mainkan animasi naik untuk segmen awal saat Start. Matikan agar segmen di bawah mobil tidak hilang saat game mulai.")]
+        [SerializeField] private bool animateInitialSpawn;
 
         private ObjectPool<GameObject> pool;
         private readonly List<GameObject> activeSegments = new List<GameObject>();
@@ -26,29 +42,21 @@ namespace DriftMaster.Track
         private int repeatIndex;
         private int lastPhaseIndex = -1;
 
+        private float spawnCooldown;
+        private bool isInitialFill;
+
         private void Awake()
         {
             pool = new ObjectPool<GameObject>(
                 createFunc: CreateSegment,
                 actionOnGet: segment =>
                 {
-                    // Remove coins from previous use so pooled segments don't carry stale coins.
-                    for (int i = segment.transform.childCount - 1; i >= 0; i--)
-                    {
-                        Transform child = segment.transform.GetChild(i);
-                        if (child.GetComponent("Coin") != null)
-                            Destroy(child.gameObject);
-                    }
+                    ClearSpawnedCoins(segment);
                     segment.SetActive(true);
                 },
                 actionOnRelease: segment =>
                 {
-                    for (int i = segment.transform.childCount - 1; i >= 0; i--)
-                    {
-                        Transform child = segment.transform.GetChild(i);
-                        if (child.GetComponent("Coin") != null)
-                            Destroy(child.gameObject);
-                    }
+                    ClearSpawnedCoins(segment);
                     segment.SetActive(false);
                 },
                 actionOnDestroy: Destroy,
@@ -68,8 +76,10 @@ namespace DriftMaster.Track
                 return;
             }
 
-            while (activeSegments.Count < targetActiveSegments)
-                SpawnNext();
+            // The first segment spawns immediately so the car always has ground under it.
+            isInitialFill = true;
+            SpawnNext(animateInitialSpawn);
+            spawnCooldown = spawnInterval;
         }
 
         private void Update()
@@ -79,8 +89,17 @@ namespace DriftMaster.Track
 
             DespawnBehindPlayer();
 
-            while (activeSegments.Count < targetActiveSegments)
-                SpawnNext();
+            if (spawnCooldown > 0f)
+                spawnCooldown = Mathf.Max(0f, spawnCooldown - Time.deltaTime);
+
+            while (activeSegments.Count < targetActiveSegments && spawnCooldown <= 0f)
+            {
+                SpawnNext(isInitialFill ? animateInitialSpawn : true);
+                spawnCooldown = spawnInterval;
+            }
+
+            if (activeSegments.Count >= initialSegments && isInitialFill)
+                isInitialFill = false;
         }
 
         private GameObject CreateSegment()
@@ -90,7 +109,7 @@ namespace DriftMaster.Track
             return segment;
         }
 
-        private void SpawnNext()
+        private void SpawnNext(bool animateSpawn)
         {
             Vector3 direction = GetNextDirection();
             if (direction.sqrMagnitude <= Mathf.Epsilon)
@@ -98,13 +117,30 @@ namespace DriftMaster.Track
 
             direction.Normalize();
 
+            Vector3 spawnPosition = nextSpawnPosition;
             GameObject segment = pool.Get();
-            segment.transform.position = nextSpawnPosition;
+            segment.transform.position = spawnPosition;
+
+            bool skipStartDelay = isInitialFill && animateSpawn;
+            ApplySpawnJuice(segment, spawnPosition, animateSpawn, skipStartDelay);
+
             activeSegments.Add(segment);
 
             SegmentSpawned?.Invoke(segment, direction);
 
             nextSpawnPosition += direction * segmentSize;
+        }
+
+        private static void ApplySpawnJuice(GameObject segment, Vector3 spawnPosition, bool animate, bool skipStartDelay)
+        {
+            TrackSegmentVisualJuice spawnJuice = segment.GetComponent<TrackSegmentVisualJuice>();
+            if (spawnJuice == null)
+                return;
+
+            if (animate)
+                spawnJuice.PlayRise(spawnPosition, skipStartDelay);
+            else
+                spawnJuice.SnapTo(spawnPosition);
         }
 
         private Vector3 GetNextDirection()
@@ -190,6 +226,22 @@ namespace DriftMaster.Track
                     activeSegments.RemoveAt(i);
                 }
             }
+        }
+
+        private static void ClearSpawnedCoins(GameObject segment)
+        {
+            // Remove coins from previous use so pooled segments don't carry stale coins.
+            for (int i = segment.transform.childCount - 1; i >= 0; i--)
+            {
+                Transform child = segment.transform.GetChild(i);
+                if (child.GetComponent("Coin") != null)
+                    Destroy(child.gameObject);
+            }
+        }
+
+        private void OnValidate()
+        {
+            spawnInterval = Mathf.Max(0f, spawnInterval);
         }
     }
 }

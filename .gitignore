@@ -117,3 +117,6 @@ InitTestScene*.unity*
 CLAUDE.md
 /graphify-out
 /.agents
+/.opencode
+/Assets/Screenshots
+Assets/Materials/AGENTS.md
