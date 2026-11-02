@@ -1,8 +1,8 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using TMPro;
 using DriftMaster.Game;
+using DriftMaster.Transition;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -49,7 +49,7 @@ namespace DriftMaster.UI
         {
             if (isLoading) return;
             isLoading = true;
-            SceneManager.LoadScene(SceneNames.Gameplay);
+            SceneTransitioner.Load(SceneNames.Gameplay);
         }
 
         private void OnQuit()

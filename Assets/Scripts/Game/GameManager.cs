@@ -3,6 +3,7 @@ using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 using DriftMaster.Player;
 using DriftMaster.Scoring;
+using DriftMaster.Transition;
 using DriftMaster.UI;
 
 namespace DriftMaster.Game
@@ -93,13 +94,13 @@ namespace DriftMaster.Game
         public void Restart()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            SceneTransitioner.Load(SceneManager.GetActiveScene().name);
         }
 
         public void MainMenu()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(SceneNames.MainMenu);
+            SceneTransitioner.Load(SceneNames.MainMenu);
         }
     }
 }
