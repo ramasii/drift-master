@@ -193,7 +193,7 @@ MonoBehaviour:
   riseDistance: 17
   riseDuration: 2
   riseEase: 3
-  startDelay: 6
+  startDelay: 0.3
 --- !u!1 &9136678838998649063
 GameObject:
   m_ObjectHideFlags: 0

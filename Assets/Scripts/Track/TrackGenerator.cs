@@ -42,6 +42,8 @@ namespace DriftMaster.Track
         private int repeatIndex;
         private int lastPhaseIndex = -1;
 
+        private readonly TrackIntroQueue introQueue = new TrackIntroQueue();
+
         private float spawnCooldown;
         private bool isInitialFill;
 
@@ -78,6 +80,7 @@ namespace DriftMaster.Track
 
             // The first segment spawns immediately so the car always has ground under it.
             isInitialFill = true;
+            introQueue.Reset();
             SpawnNext(animateInitialSpawn);
             spawnCooldown = spawnInterval;
         }
@@ -131,14 +134,14 @@ namespace DriftMaster.Track
             nextSpawnPosition += direction * segmentSize;
         }
 
-        private static void ApplySpawnJuice(GameObject segment, Vector3 spawnPosition, bool animate, bool skipStartDelay)
+        private void ApplySpawnJuice(GameObject segment, Vector3 spawnPosition, bool animate, bool skipStartDelay)
         {
             TrackSegmentVisualJuice spawnJuice = segment.GetComponent<TrackSegmentVisualJuice>();
             if (spawnJuice == null)
                 return;
 
             if (animate)
-                spawnJuice.PlayRise(spawnPosition, skipStartDelay);
+                spawnJuice.PlayRise(spawnPosition, introQueue, skipStartDelay);
             else
                 spawnJuice.SnapTo(spawnPosition);
         }

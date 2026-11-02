@@ -6,6 +6,8 @@ namespace DriftMaster.Track
     /// <summary>
     /// Raises a pooled track segment from below into its placed position using DOTween.
     /// The generator calls <see cref="PlayRise"/> after positioning the segment.
+    /// Intros are chained through a <see cref="TrackIntroQueue"/>: each segment starts counting its
+    /// <see cref="startDelay"/> only after the previous segment's delay has finished.
     /// </summary>
     [DisallowMultipleComponent]
     public class TrackSegmentVisualJuice : MonoBehaviour
@@ -20,7 +22,7 @@ namespace DriftMaster.Track
         [Tooltip("Easing DOTween untuk gerakan naik.")]
         [SerializeField] private Ease riseEase = Ease.OutCubic;
 
-        [Tooltip("Jeda sebelum animasi naik dimulai (detik).")]
+        [Tooltip("Jeda sebelum animasi naik dimulai (detik). Mulai dihitung setelah jeda segmen sebelumnya selesai.")]
         [SerializeField] private float startDelay;
 
         private Tween riseTween;
@@ -46,18 +48,21 @@ namespace DriftMaster.Track
         /// Starts the rise from below toward the given final world position.
         /// </summary>
         /// <param name="worldPosition">Final world position of the segment.</param>
-        /// <param name="skipStartDelay">When true, the configured <see cref="startDelay"/> is ignored.</param>
-        public void PlayRise(Vector3 worldPosition, bool skipStartDelay = false)
+        /// <param name="introQueue">Shared queue that chains this intro after the previous one. Null plays with its own delay only.</param>
+        /// <param name="skipStartDelay">When true, <see cref="startDelay"/> is ignored and the intro does not join the queue.</param>
+        public void PlayRise(Vector3 worldPosition, TrackIntroQueue introQueue, bool skipStartDelay = false)
         {
             KillRiseTween();
 
             restingPosition = worldPosition;
             transform.position = restingPosition + Vector3.down * riseDistance;
 
+            float delay = ResolveDelay(introQueue, skipStartDelay);
+
             riseTween = transform
                 .DOMove(restingPosition, riseDuration)
                 .SetEase(riseEase)
-                .SetDelay(skipStartDelay ? 0f : startDelay)
+                .SetDelay(delay)
                 .OnComplete(SnapToRestingPosition);
         }
 
@@ -70,6 +75,12 @@ namespace DriftMaster.Track
 
             restingPosition = worldPosition;
             transform.position = worldPosition;
+        }
+
+        private float ResolveDelay(TrackIntroQueue introQueue, bool skipStartDelay)
+        {
+            if (skipStartDelay) return 0f;
+            return introQueue != null ? introQueue.Enqueue(startDelay) : startDelay;
         }
 
         private void SnapToRestingPosition()
