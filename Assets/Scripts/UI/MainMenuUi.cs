@@ -3,6 +3,7 @@ using UnityEngine.UI;
 using TMPro;
 using DriftMaster.Game;
 using DriftMaster.Transition;
+using DriftMaster.Platform;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -41,8 +42,12 @@ namespace DriftMaster.UI
 
         private void Start()
         {
-            if (highScoreText != null)
-                highScoreText.text = "High Score: " + PlayerPrefs.GetInt("HighScore", 0);
+            BridgeBootstrap.SendGameReady();
+            BridgeSave.Load(() =>
+            {
+                if (highScoreText != null)
+                    highScoreText.text = "High Score: " + BridgeSave.HighScore;
+            });
         }
 
         private void OnPlay()
