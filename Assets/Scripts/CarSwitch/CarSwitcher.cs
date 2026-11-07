@@ -1,6 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
+using DriftMaster.Platform;
 
 namespace DriftMaster.CarSwitch
 {
@@ -62,24 +63,44 @@ namespace DriftMaster.CarSwitch
             anchorOffset = displayAnchor.position - endpointMiddle.position;
 
             ClearDisplayAnchor();
-            currentIndex = catalog.WrapIndex(startIndex);
+            currentIndex = catalog.WrapIndex(BridgeSave.Loaded ? SelectedCarStore.Index : startIndex);
             currentModel = Spawn(currentIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
             ResetLocalPose(currentModel.transform);
         }
 
         private void OnEnable()
         {
+            BridgeSave.LoadCompleted += OnSaveLoaded;
             if (nextButton != null) nextButton.onClick.AddListener(SwitchNext);
             if (previousButton != null) previousButton.onClick.AddListener(SwitchPrevious);
         }
 
         private void OnDisable()
         {
+            BridgeSave.LoadCompleted -= OnSaveLoaded;
             if (nextButton != null) nextButton.onClick.RemoveListener(SwitchNext);
             if (previousButton != null) previousButton.onClick.RemoveListener(SwitchPrevious);
 
             // Selesaikan transisi yang masih berjalan agar tidak ada model sisa.
             if (IsTransitioning) transition.Complete(true);
+        }
+
+        /// <summary>
+        /// Pada WebGL pilihan tersimpan baru selesai dimuat setelah menu tampil;
+        /// sinkronkan model yang ditampilkan tanpa mengganggu transisi yang sedang berjalan.
+        /// </summary>
+        private void OnSaveLoaded()
+        {
+            if (IsTransitioning || catalog == null || displayAnchor == null) return;
+
+            int savedIndex = catalog.WrapIndex(SelectedCarStore.Index);
+            if (savedIndex == currentIndex) return;
+
+            if (currentModel != null) Destroy(currentModel);
+
+            currentModel = Spawn(savedIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
+            ResetLocalPose(currentModel.transform);
+            currentIndex = savedIndex;
         }
 
         private void SwitchNext() => Switch(1, endpointRight, endpointLeft);
@@ -92,6 +113,10 @@ namespace DriftMaster.CarSwitch
 
             int targetIndex = catalog.WrapIndex(currentIndex + direction);
             Quaternion rotation = displayAnchor.rotation;
+
+            // Simpan lebih awal agar pemilihan tetap terbawa walau pemain langsung menekan Play
+            // saat animasi transisi masih berjalan.
+            SelectedCarStore.Set(targetIndex);
 
             GameObject outgoing = currentModel;
             Vector3 outgoingBaseScale = catalog.GetPrefab(currentIndex).transform.localScale;

@@ -14,4 +14,4 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.CarSwitch.CarCatalog
   carModelPrefabs:
   - {fileID: 3238827123340016708, guid: 3ccf63bfbfd9447448f6f2c5e10a3031, type: 3}
-  - {fileID: 8550022934379146140, guid: c983e5f5bc9070b44958bbd2123bee90, type: 3}
+  - {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
