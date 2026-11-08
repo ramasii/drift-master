@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0a9794911b1ec71458ff133d8ecc7d84, type: 3}
+  m_Name: CarCatalog
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.CarSwitch.CarCatalog
+  carModelPrefabs:
+  - {fileID: 3238827123340016708, guid: 3ccf63bfbfd9447448f6f2c5e10a3031, type: 3}
+  - {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}

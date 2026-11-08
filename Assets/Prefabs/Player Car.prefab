@@ -2504,7 +2504,7 @@ Transform:
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 0, y: -0.45, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 8453786100190438410}
   m_Father: {fileID: 1533274896895166968}
@@ -2848,8 +2848,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1.6182168, y: 0.74930996, z: 2.964334}
-  m_Center: {x: 0, y: 0, z: 0.1203776}
+  m_Size: {x: 2.1174145, y: 1.6374447, z: 2.964334}
+  m_Center: {x: 0, y: 0.44406736, z: 0.12037754}
 --- !u!54 &3595385395129707066
 Rigidbody:
   m_ObjectHideFlags: 0
@@ -2892,8 +2892,8 @@ MonoBehaviour:
   inputReader: {fileID: 553690192858412443}
   driftDetector: {fileID: 4949353921911686630}
   groundProbe: {fileID: 382222073771040683}
-  acceleration: 20
-  maxSpeed: 15
+  acceleration: 25
+  maxSpeed: 16
   rotationSpeed: 360
   heldYaw: 90
   releasedYaw: 0
@@ -3578,8 +3578,8 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
   m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 0.79, y: 0.79, z: 0.79}
-  m_ConstrainProportionsScale: 0
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 1
   m_Children:
   - {fileID: 9173463952116240637}
   - {fileID: 1097669338885453222}
