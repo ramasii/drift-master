@@ -16,12 +16,28 @@ namespace DriftMaster.CarSwitch
         /// <summary>Index mobil yang sedang dipilih (belum di-wrap ke jumlah katalog).</summary>
         public static int Index => hasRuntimeSelection ? runtimeIndex : BridgeSave.SelectedCarIndex;
 
-        /// <summary>Dipanggil saat pemain memilih mobil baru dari menu.</summary>
+        /// <summary>
+        /// Memperbarui preview pilihan di memori TANPA menulis ke storage.
+        /// Dipakai untuk browsing mobil locked di carousel: tampilan berubah, tetapi
+        /// <see cref="BridgeSave.SelectedCarIndex"/> (storage) tidak berubah.
+        /// </summary>
+        public static void SetPreview(int index)
+        {
+            runtimeIndex = Mathf.Max(0, index);
+            hasRuntimeSelection = true;
+        }
+
+        /// <summary>
+        /// Dipanggil saat pemain memilih mobil baru dari menu: selalu update preview in-memory,
+        /// tetapi persist ke <see cref="BridgeSave"/> HANYA jika mobil sudah dimiliki
+        /// (mobil locked hanya preview, tidak mengubah storage).
+        /// </summary>
         public static void Set(int index)
         {
             runtimeIndex = Mathf.Max(0, index);
             hasRuntimeSelection = true;
-            BridgeSave.SetSelectedCar(runtimeIndex);
+            if (BridgeSave.IsOwned(runtimeIndex))
+                BridgeSave.SetSelectedCar(runtimeIndex);
         }
     }
 }

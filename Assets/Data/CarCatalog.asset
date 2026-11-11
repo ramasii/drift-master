@@ -15,3 +15,6 @@ MonoBehaviour:
   carModelPrefabs:
   - {fileID: 3238827123340016708, guid: 3ccf63bfbfd9447448f6f2c5e10a3031, type: 3}
   - {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
+  carPrices:
+  - 0
+  - 150

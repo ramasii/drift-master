@@ -72,6 +72,7 @@ namespace DriftMaster.CarSwitch
             }
 
             index = catalog.WrapIndex(index);
+            if (!BridgeSave.IsOwned(index)) index = defaultModelIndex;
             if (appliedIndex == index && (spawnedModel != null || (defaultModel != null && defaultModel.activeSelf)))
                 return;
 

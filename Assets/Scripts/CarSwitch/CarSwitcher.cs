@@ -48,6 +48,8 @@ namespace DriftMaster.CarSwitch
         /// <summary>Index mobil yang sedang dipilih (di dalam <see cref="CarCatalog"/>).</summary>
         public int CurrentIndex => currentIndex;
 
+        public static event System.Action<int> SelectionChanged;
+
         private bool IsTransitioning => transition != null && transition.IsActive();
 
         private void Awake()
@@ -101,6 +103,7 @@ namespace DriftMaster.CarSwitch
             currentModel = Spawn(savedIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
             ResetLocalPose(currentModel.transform);
             currentIndex = savedIndex;
+            SelectionChanged?.Invoke(currentIndex);
         }
 
         private void SwitchNext() => Switch(1, endpointRight, endpointLeft);
@@ -117,6 +120,7 @@ namespace DriftMaster.CarSwitch
             // Simpan lebih awal agar pemilihan tetap terbawa walau pemain langsung menekan Play
             // saat animasi transisi masih berjalan.
             SelectedCarStore.Set(targetIndex);
+            SelectionChanged?.Invoke(targetIndex);
 
             GameObject outgoing = currentModel;
             Vector3 outgoingBaseScale = catalog.GetPrefab(currentIndex).transform.localScale;
