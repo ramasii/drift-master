@@ -6,6 +6,7 @@ using DriftMaster.Game;
 using DriftMaster.Transition;
 using DriftMaster.Platform;
 using DriftMaster.CarSwitch;
+using Coffee.UIExtensions;
 #if UNITY_EDITOR
 using UnityEditor;
 #endif
@@ -29,6 +30,10 @@ namespace DriftMaster.UI
         [SerializeField] private CarCatalog catalog;
         [SerializeField] private Button buyButton;
         [SerializeField] private TMP_Text buyButtonText;
+        [Tooltip("Root \"Locked Cue\". Null-safe.")]
+        [SerializeField] private CanvasGroup lockedCue;
+        [Tooltip("Child \"Buy Particle/Particle System\". Null-safe.")]
+        [SerializeField] private UIParticle buyParticle;
 
         private bool isLoading;
 
@@ -78,7 +83,9 @@ namespace DriftMaster.UI
             RefreshSelection();
         }
 
-        private int SelectedCatalogIndex() => catalog != null ? catalog.WrapIndex(SelectedCarStore.Index) : 0;
+        private int SelectedCatalogIndex() => SelectedCarStore.GetIndex(catalog);
+
+        private bool IsOwned(int index) => catalog == null || catalog.IsOwned(index);
 
         /// <summary>Kosongkan teks sampai data selesai dimuat, supaya tidak sempat menampilkan 0 palsu.</summary>
         private void RefreshCoins()
@@ -89,21 +96,39 @@ namespace DriftMaster.UI
                 : string.Empty;
         }
 
+        private void SetLockedCueVisible(bool visible)
+        {
+            if (lockedCue == null) return;
+            lockedCue.alpha = visible ? 1f : 0f;
+            lockedCue.blocksRaycasts = visible;
+            lockedCue.interactable = visible;
+        }
+
+        private void PlayBuyParticle()
+        {
+            if (buyParticle == null) return;
+            buyParticle.Stop();
+            buyParticle.Clear();
+            buyParticle.Play();
+        }
+
         private void RefreshSelection()
         {
             int index = SelectedCatalogIndex();
-            bool owned = BridgeSave.IsOwned(index);
+            bool owned = IsOwned(index);
             int price = catalog != null ? catalog.GetPrice(index) : 0;
 
             if (playButton != null) playButton.interactable = owned;
             if (buyButton != null) buyButton.gameObject.SetActive(!owned);
             if (!owned && buyButtonText != null) buyButtonText.text = $"Buy {price}";
+            bool showCue = !owned && BridgeSave.Loaded;
+            SetLockedCueVisible(showCue);
         }
 
         private void OnBuyClick()
         {
             int index = SelectedCatalogIndex();
-            if (BridgeSave.IsOwned(index))
+            if (IsOwned(index))
             {
                 RefreshSelection();
                 return;
@@ -117,15 +142,16 @@ namespace DriftMaster.UI
                 return;
             }
 
-            BridgeSave.SetOwned(index, true);
-            SelectedCarStore.Set(index);
+            BridgeSave.SetOwned(catalog.GetId(index), true);
+            SelectedCarStore.Set(catalog, index);
+            PlayBuyParticle();
             RefreshSelection();
             RefreshCoins();
         }
 
         private void OnPlay()
         {
-            if (!BridgeSave.IsOwned(SelectedCatalogIndex()))
+            if (!IsOwned(SelectedCatalogIndex()))
             {
                 RefreshSelection();
                 return;

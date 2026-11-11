@@ -23,9 +23,10 @@ namespace DriftMaster.CarSwitch
         [SerializeField] private WheelTrailController wheelTrails;
 
         [Header("Behaviour")]
-        [Tooltip("Index mobil yang visual default-nya sudah terpasang di scene (Player Car/Car Model). " +
-                 "Saat index ini dipilih, model default dipertahankan agar setup seperti wheel trail tidak hilang.")]
-        [SerializeField] private int defaultModelIndex = 0;
+        [Tooltip("ID mobil yang visual default-nya sudah terpasang di scene (Player Car/Car Model). " +
+                 "Saat mobil ini dipilih, model default dipertahankan agar setup seperti wheel trail tidak hilang. " +
+                 "Kosong = pakai mobil default katalog.")]
+        [SerializeField] private string defaultModelId;
 
         private GameObject defaultModel;
         private GameObject spawnedModel;
@@ -59,7 +60,14 @@ namespace DriftMaster.CarSwitch
         /// <summary>Memasang ulang model sesuai pilihan yang tersimpan.</summary>
         public void ApplySelectedModel()
         {
-            Apply(SelectedCarStore.Index);
+            Apply(SelectedCarStore.GetIndex(catalog));
+        }
+
+        /// <summary>Index mobil yang visual default-nya sudah ada di scene.</summary>
+        private int ResolveDefaultModelIndex()
+        {
+            int index = catalog.IndexOf(defaultModelId);
+            return index >= 0 ? index : catalog.DefaultIndex;
         }
 
         /// <summary>Memasang prefab mobil pada index tertentu (otomatis di-wrap oleh katalog).</summary>
@@ -71,12 +79,14 @@ namespace DriftMaster.CarSwitch
                 return;
             }
 
+            int defaultIndex = ResolveDefaultModelIndex();
+
             index = catalog.WrapIndex(index);
-            if (!BridgeSave.IsOwned(index)) index = defaultModelIndex;
+            if (!catalog.IsOwned(index)) index = defaultIndex;
             if (appliedIndex == index && (spawnedModel != null || (defaultModel != null && defaultModel.activeSelf)))
                 return;
 
-            if (index == defaultModelIndex && defaultModel != null)
+            if (index == defaultIndex && defaultModel != null)
             {
                 DestroySpawnedModel();
                 defaultModel.SetActive(true);

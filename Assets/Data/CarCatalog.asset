@@ -12,9 +12,16 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0a9794911b1ec71458ff133d8ecc7d84, type: 3}
   m_Name: CarCatalog
   m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.CarSwitch.CarCatalog
-  carModelPrefabs:
-  - {fileID: 3238827123340016708, guid: 3ccf63bfbfd9447448f6f2c5e10a3031, type: 3}
-  - {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
-  carPrices:
-  - 0
-  - 150
+  carEntries:
+  - id: car-starting
+    prefab: {fileID: 3238827123340016708, guid: 3ccf63bfbfd9447448f6f2c5e10a3031, type: 3}
+    price: 0
+    ownedByDefault: 1
+  - id: yellow-trubo
+    prefab: {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
+    price: 1
+    ownedByDefault: 0
+  - id: yellow-turbo2
+    prefab: {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
+    price: 150
+    ownedByDefault: 0

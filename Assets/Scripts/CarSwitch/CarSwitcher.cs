@@ -65,7 +65,7 @@ namespace DriftMaster.CarSwitch
             anchorOffset = displayAnchor.position - endpointMiddle.position;
 
             ClearDisplayAnchor();
-            currentIndex = catalog.WrapIndex(BridgeSave.Loaded ? SelectedCarStore.Index : startIndex);
+            currentIndex = BridgeSave.Loaded ? SelectedCarStore.GetIndex(catalog) : catalog.WrapIndex(startIndex);
             currentModel = Spawn(currentIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
             ResetLocalPose(currentModel.transform);
         }
@@ -95,7 +95,7 @@ namespace DriftMaster.CarSwitch
         {
             if (IsTransitioning || catalog == null || displayAnchor == null) return;
 
-            int savedIndex = catalog.WrapIndex(SelectedCarStore.Index);
+            int savedIndex = SelectedCarStore.GetIndex(catalog);
             if (savedIndex == currentIndex) return;
 
             if (currentModel != null) Destroy(currentModel);
@@ -119,7 +119,7 @@ namespace DriftMaster.CarSwitch
 
             // Simpan lebih awal agar pemilihan tetap terbawa walau pemain langsung menekan Play
             // saat animasi transisi masih berjalan.
-            SelectedCarStore.Set(targetIndex);
+            SelectedCarStore.Set(catalog, targetIndex);
             SelectionChanged?.Invoke(targetIndex);
 
             GameObject outgoing = currentModel;
