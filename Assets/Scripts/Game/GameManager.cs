@@ -20,6 +20,7 @@ namespace DriftMaster.Game
         [SerializeField] private GameOverUi gameOverUi;
         [SerializeField] private PauseMenuUi pauseMenuUi;
         [SerializeField] private Button pauseButton;
+        [SerializeField] private InterstitialAdGate interstitialAds;
 
         public RoundState State { get; private set; } = RoundState.Playing;
 
@@ -87,12 +88,7 @@ namespace DriftMaster.Game
             int coins = coinCounter != null ? coinCounter.Count : (CoinCounter.Instance != null ? CoinCounter.Instance.Count : 0);
             BridgeSave.AddCoins(coins);
 
-#if UNITY_WEBGL
-            if (Playgama.Bridge.advertisement != null && Playgama.Bridge.advertisement.isInterstitialSupported)
-            {
-                Playgama.Bridge.advertisement.ShowInterstitial("level_completed");
-            }
-#endif
+            if (interstitialAds != null) interstitialAds.TryShowOnGameOver();
 
             if (gameOverUi == null) return;
             gameOverUi.SetResult(final, high, coins);
