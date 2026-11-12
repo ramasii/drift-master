@@ -19,9 +19,13 @@ MonoBehaviour:
     ownedByDefault: 1
   - id: yellow-trubo
     prefab: {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
-    price: 1
+    price: 100
     ownedByDefault: 0
-  - id: yellow-turbo2
-    prefab: {fileID: 694754904882230065, guid: ed6443d066ea71f42b8615952b07cdcc, type: 3}
+  - id: pink-bunny
+    prefab: {fileID: 1203427516134417503, guid: dd37a0d41a78ebf43bda5aa2c138e672, type: 3}
+    price: 120
+    ownedByDefault: 0
+  - id: aseli-esemka
+    prefab: {fileID: 8381326881897186221, guid: a7f8abfad73381e4bb376928cc32bee5, type: 3}
     price: 150
-    ownedByDefault: 0
+    ownedByDefault: 1
