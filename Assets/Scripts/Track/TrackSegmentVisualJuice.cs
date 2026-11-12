@@ -1,31 +1,29 @@
-using DG.Tweening;
 using UnityEngine;
 
 namespace DriftMaster.Track
 {
     /// <summary>
-    /// Raises a pooled track segment from below into its placed position using DOTween.
-    /// The generator calls <see cref="PlayRise"/> after positioning the segment.
-    /// Intros are chained through a <see cref="TrackIntroQueue"/>: each segment starts counting its
-    /// <see cref="startDelay"/> only after the previous segment's delay has finished.
+    /// "Position by distance": the segment sits at its real (placed) position when it is near the
+    /// player car and sinks lower the farther it is from the car.
+    /// The mapping is fully designer-driven through <see cref="heightByDistance"/>.
+    /// The generator calls <see cref="Initialize"/> after positioning the segment.
     /// </summary>
     [DisallowMultipleComponent]
     public class TrackSegmentVisualJuice : MonoBehaviour
     {
-        [Header("Rise Animation")]
-        [Tooltip("Seberapa jauh segmen dimulai di bawah posisi akhirnya (satuan world).")]
-        [SerializeField] private float riseDistance = 5f;
+        [Header("Position By Distance")]
+        [Tooltip("Jarak (XZ, satuan world) dari player car di mana segmen sudah turun penuh. " +
+                 "Sumbu X kurva dinormalisasi: 0 = tepat di player, 1 = jarak ini.")]
+        [SerializeField] private float maxDistance = 40f;
 
-        [Tooltip("Durasi naik sampai posisi akhir (detik).")]
-        [SerializeField] private float riseDuration = 0.45f;
+        [Tooltip("Seberapa jauh segmen turun ke bawah (satuan world) saat nilai kurva = 0.")]
+        [SerializeField] private float lowerDistance = 5f;
 
-        [Tooltip("Easing DOTween untuk gerakan naik.")]
-        [SerializeField] private Ease riseEase = Ease.OutCubic;
+        [Tooltip("Kurva posisi berdasarkan jarak. X = jarak ternormalisasi (0 = dekat player, 1 = maxDistance). " +
+                 "Y = 1 posisi sebenarnya (bisa dilewati car), Y = 0 turun penuh sejauh lowerDistance.")]
+        [SerializeField] private AnimationCurve heightByDistance = AnimationCurve.EaseInOut(0f, 1f, 1f, 0f);
 
-        [Tooltip("Jeda sebelum animasi naik dimulai (detik). Mulai dihitung setelah jeda segmen sebelumnya selesai.")]
-        [SerializeField] private float startDelay;
-
-        private Tween riseTween;
+        private Transform target;
         private Vector3 restingPosition;
 
         private void Awake()
@@ -35,73 +33,61 @@ namespace DriftMaster.Track
 
         private void OnDisable()
         {
-            KillRiseTween();
+            target = null;
             transform.position = restingPosition;
         }
 
-        private void OnDestroy()
+        private void LateUpdate()
         {
-            KillRiseTween();
+            ApplyPosition();
         }
 
         /// <summary>
-        /// Starts the rise from below toward the given final world position.
+        /// Sets the segment's real world position and the player car used to measure distance,
+        /// then applies the distance-based position immediately (no pop on the first frame).
         /// </summary>
-        /// <param name="worldPosition">Final world position of the segment.</param>
-        /// <param name="introQueue">Shared queue that chains this intro after the previous one. Null plays with its own delay only.</param>
-        /// <param name="skipStartDelay">When true, <see cref="startDelay"/> is ignored and the intro does not join the queue.</param>
-        public void PlayRise(Vector3 worldPosition, TrackIntroQueue introQueue, bool skipStartDelay = false)
+        /// <param name="worldPosition">Real world position of the segment.</param>
+        /// <param name="distanceTarget">Player car transform. Null keeps the segment at its real position.</param>
+        public void Initialize(Vector3 worldPosition, Transform distanceTarget)
         {
-            KillRiseTween();
-
             restingPosition = worldPosition;
-            transform.position = restingPosition + Vector3.down * riseDistance;
-
-            float delay = ResolveDelay(introQueue, skipStartDelay);
-
-            riseTween = transform
-                .DOMove(restingPosition, riseDuration)
-                .SetEase(riseEase)
-                .SetDelay(delay)
-                .OnComplete(SnapToRestingPosition);
+            target = distanceTarget;
+            ApplyPosition();
         }
 
         /// <summary>
-        /// Places the segment immediately without playing the rise animation.
+        /// Places the segment at its real position and stops distance-based lowering until <see cref="Initialize"/> is called again.
         /// </summary>
         public void SnapTo(Vector3 worldPosition)
         {
-            KillRiseTween();
-
             restingPosition = worldPosition;
+            target = null;
             transform.position = worldPosition;
         }
 
-        private float ResolveDelay(TrackIntroQueue introQueue, bool skipStartDelay)
+        private void ApplyPosition()
         {
-            if (skipStartDelay) return 0f;
-            return introQueue != null ? introQueue.Enqueue(startDelay) : startDelay;
-        }
+            if (target == null)
+            {
+                transform.position = restingPosition;
+                return;
+            }
 
-        private void SnapToRestingPosition()
-        {
-            transform.position = restingPosition;
-            riseTween = null;
-        }
+            Vector3 offset = restingPosition - target.position;
+            offset.y = 0f;
 
-        private void KillRiseTween()
-        {
-            if (riseTween != null && riseTween.IsActive())
-                riseTween.Kill();
+            float normalizedDistance = maxDistance > Mathf.Epsilon
+                ? Mathf.Clamp01(offset.magnitude / maxDistance)
+                : 1f;
 
-            riseTween = null;
+            float height = heightByDistance.Evaluate(normalizedDistance);
+            transform.position = restingPosition + Vector3.down * (lowerDistance * (1f - height));
         }
 
         private void OnValidate()
         {
-            riseDistance = Mathf.Max(0f, riseDistance);
-            riseDuration = Mathf.Max(0f, riseDuration);
-            startDelay = Mathf.Max(0f, startDelay);
+            maxDistance = Mathf.Max(0f, maxDistance);
+            lowerDistance = Mathf.Max(0f, lowerDistance);
         }
     }
 }
