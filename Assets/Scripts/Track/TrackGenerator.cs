@@ -8,9 +8,8 @@ namespace DriftMaster.Track
     /// <summary>
     /// Builds the endless drift track by pulling segments from a pool and placing them
     /// along the next pattern direction. Spawns are paced by <see cref="spawnInterval"/>,
-    /// except for the very first segment which appears immediately. While the initial fill
-    /// (up to <see cref="targetActiveSegments"/>) is running with <see cref="animateInitialSpawn"/>,
-    /// the rise animation plays without its start delay.
+    /// except for the very first segment which appears immediately. Each segment's height is
+    /// driven by its distance to the player (see <see cref="TrackSegmentVisualJuice"/>).
     /// </summary>
     public class TrackGenerator : MonoBehaviour
     {
@@ -20,16 +19,11 @@ namespace DriftMaster.Track
         [SerializeField] private float segmentSize = 10f;
         [SerializeField] private int targetActiveSegments = 12;
         [SerializeField] private int minimumActiveSegments = 4;
-        [SerializeField] private int initialSegments = 5;
         [SerializeField] private float despawnDistance = 30f;
         [Header("Spawn Timing")]
-        [Tooltip("Jeda antar spawn/reuse segmen track (detik). Segmen pertama selalu muncul tanpa jeda, " +
-                 "segmen berikutnya termasuk saat pengisian awal menunggu selama ini. " +
+        [Tooltip("Jeda antar spawn/reuse segmen track (detik). Segmen pertama selalu muncul tanpa jeda. " +
                  "Jangan melebihi waktu tempuh satu segmen (segmentSize / maxSpeed) agar track tidak tertinggal.")]
         [SerializeField] private float spawnInterval = 0.25f;
-
-        [Tooltip("Mainkan animasi naik untuk segmen awal saat Start. Matikan agar segmen di bawah mobil tidak hilang saat game mulai.")]
-        [SerializeField] private bool animateInitialSpawn;
 
         private ObjectPool<GameObject> pool;
         private readonly List<GameObject> activeSegments = new List<GameObject>();
@@ -42,10 +36,7 @@ namespace DriftMaster.Track
         private int repeatIndex;
         private int lastPhaseIndex = -1;
 
-        private readonly TrackIntroQueue introQueue = new TrackIntroQueue();
-
         private float spawnCooldown;
-        private bool isInitialFill;
 
         private void Awake()
         {
@@ -79,9 +70,7 @@ namespace DriftMaster.Track
             }
 
             // The first segment spawns immediately so the car always has ground under it.
-            isInitialFill = true;
-            introQueue.Reset();
-            SpawnNext(animateInitialSpawn);
+            SpawnNext();
             spawnCooldown = spawnInterval;
         }
 
@@ -97,12 +86,9 @@ namespace DriftMaster.Track
 
             while (activeSegments.Count < targetActiveSegments && spawnCooldown <= 0f)
             {
-                SpawnNext(isInitialFill ? animateInitialSpawn : true);
+                SpawnNext();
                 spawnCooldown = spawnInterval;
             }
-
-            if (activeSegments.Count >= initialSegments && isInitialFill)
-                isInitialFill = false;
         }
 
         private GameObject CreateSegment()
@@ -112,7 +98,7 @@ namespace DriftMaster.Track
             return segment;
         }
 
-        private void SpawnNext(bool animateSpawn)
+        private void SpawnNext()
         {
             Vector3 direction = GetNextDirection();
             if (direction.sqrMagnitude <= Mathf.Epsilon)
@@ -124,8 +110,7 @@ namespace DriftMaster.Track
             GameObject segment = pool.Get();
             segment.transform.position = spawnPosition;
 
-            bool skipStartDelay = isInitialFill && animateSpawn;
-            ApplySpawnJuice(segment, spawnPosition, animateSpawn, skipStartDelay);
+            ApplySpawnJuice(segment, spawnPosition);
 
             activeSegments.Add(segment);
 
@@ -134,16 +119,13 @@ namespace DriftMaster.Track
             nextSpawnPosition += direction * segmentSize;
         }
 
-        private void ApplySpawnJuice(GameObject segment, Vector3 spawnPosition, bool animate, bool skipStartDelay)
+        private void ApplySpawnJuice(GameObject segment, Vector3 spawnPosition)
         {
-            TrackSegmentVisualJuice spawnJuice = segment.GetComponent<TrackSegmentVisualJuice>();
-            if (spawnJuice == null)
+            TrackSegmentVisualJuice juice = segment.GetComponent<TrackSegmentVisualJuice>();
+            if (juice == null)
                 return;
 
-            if (animate)
-                spawnJuice.PlayRise(spawnPosition, introQueue, skipStartDelay);
-            else
-                spawnJuice.SnapTo(spawnPosition);
+            juice.Initialize(spawnPosition, player);
         }
 
         private Vector3 GetNextDirection()

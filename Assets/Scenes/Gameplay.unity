@@ -3985,11 +3985,9 @@ MonoBehaviour:
   patternSet: {fileID: 11400000, guid: 476b6f9d7a34d6042b26ba8596412c40, type: 2}
   segmentSize: 10
   targetActiveSegments: 12
-  minimumActiveSegments: 5
-  initialSegments: 5
+  minimumActiveSegments: 0
   despawnDistance: 25
   spawnInterval: 0.2
-  animateInitialSpawn: 1
 --- !u!4 &1560497259
 Transform:
   m_ObjectHideFlags: 0
