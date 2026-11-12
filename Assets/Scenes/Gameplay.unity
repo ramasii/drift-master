@@ -2663,7 +2663,7 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 2001442853014091793, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
   m_PrefabInstance: {fileID: 2420870732604649764}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
+  m_GameObject: {fileID: 2420870732604649767}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 7703ce68e126a3148b79454e45d4ab84, type: 3}
@@ -4965,8 +4965,48 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 5504275106718023224, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 2420870732604649768}
   m_SourcePrefab: {fileID: 100100000, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+--- !u!4 &2420870732604649765 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3377245786652639471, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+  m_PrefabInstance: {fileID: 2420870732604649764}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2420870732604649766 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3397917015266261217, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+  m_PrefabInstance: {fileID: 2420870732604649764}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2420870732604649767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ea67b4d9472395349b076b2b410d89e9, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.VFX.WheelTrailController
+--- !u!1 &2420870732604649767 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 5504275106718023224, guid: 5076c2f2550b84a438854df6d3545fba, type: 3}
+  m_PrefabInstance: {fileID: 2420870732604649764}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &2420870732604649768
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2420870732604649767}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 32886aae5274dde4ba2bd6af93eed0a4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DriftMaster.CarSwitch.CarModelBinder
+  catalog: {fileID: 11400000, guid: cbaeb37ffd5fed943a7dba41686e4326, type: 2}
+  modelAnchor: {fileID: 2420870732604649765}
+  wheelTrails: {fileID: 2420870732604649766}
+  defaultModelIndex: 0
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
