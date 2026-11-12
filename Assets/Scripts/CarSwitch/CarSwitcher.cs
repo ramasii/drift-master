@@ -48,6 +48,8 @@ namespace DriftMaster.CarSwitch
         /// <summary>Index mobil yang sedang dipilih (di dalam <see cref="CarCatalog"/>).</summary>
         public int CurrentIndex => currentIndex;
 
+        public static event System.Action<int> SelectionChanged;
+
         private bool IsTransitioning => transition != null && transition.IsActive();
 
         private void Awake()
@@ -63,7 +65,7 @@ namespace DriftMaster.CarSwitch
             anchorOffset = displayAnchor.position - endpointMiddle.position;
 
             ClearDisplayAnchor();
-            currentIndex = catalog.WrapIndex(BridgeSave.Loaded ? SelectedCarStore.Index : startIndex);
+            currentIndex = BridgeSave.Loaded ? SelectedCarStore.GetIndex(catalog) : catalog.WrapIndex(startIndex);
             currentModel = Spawn(currentIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
             ResetLocalPose(currentModel.transform);
         }
@@ -93,7 +95,7 @@ namespace DriftMaster.CarSwitch
         {
             if (IsTransitioning || catalog == null || displayAnchor == null) return;
 
-            int savedIndex = catalog.WrapIndex(SelectedCarStore.Index);
+            int savedIndex = SelectedCarStore.GetIndex(catalog);
             if (savedIndex == currentIndex) return;
 
             if (currentModel != null) Destroy(currentModel);
@@ -101,6 +103,7 @@ namespace DriftMaster.CarSwitch
             currentModel = Spawn(savedIndex, displayAnchor.position, displayAnchor.rotation, displayAnchor);
             ResetLocalPose(currentModel.transform);
             currentIndex = savedIndex;
+            SelectionChanged?.Invoke(currentIndex);
         }
 
         private void SwitchNext() => Switch(1, endpointRight, endpointLeft);
@@ -116,7 +119,8 @@ namespace DriftMaster.CarSwitch
 
             // Simpan lebih awal agar pemilihan tetap terbawa walau pemain langsung menekan Play
             // saat animasi transisi masih berjalan.
-            SelectedCarStore.Set(targetIndex);
+            SelectedCarStore.Set(catalog, targetIndex);
+            SelectionChanged?.Invoke(targetIndex);
 
             GameObject outgoing = currentModel;
             Vector3 outgoingBaseScale = catalog.GetPrefab(currentIndex).transform.localScale;

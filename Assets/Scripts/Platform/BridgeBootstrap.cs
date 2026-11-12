@@ -15,6 +15,18 @@ namespace DriftMaster.Platform
         private static bool _gameReadySent;
         private static BridgeBootstrap _instance;
 
+#if UNITY_WEBGL
+        private bool platformSubscribed;
+#endif
+
+        /// <summary>Reset state statis di awal play mode (project memakai Enter Play Mode tanpa domain reload).</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStatics()
+        {
+            _gameReadySent = false;
+            _instance = null;
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void AutoSpawn()
         {
@@ -28,27 +40,62 @@ namespace DriftMaster.Platform
 
         private void Awake()
         {
+            if (_instance != null && _instance != this)
+            {
+                Destroy(gameObject);
+                return;
+            }
+
+            _instance = this;
+            DontDestroyOnLoad(gameObject);
+        }
+
+        /// <summary>
+        /// Load dijalankan di Start, bukan Awake: saat itu semua Awake scene sudah selesai sehingga
+        /// Bridge singleton (Playgama) sudah terinisialisasi dan BridgeSave.Load tidak kena storage null.
+        /// </summary>
+        private void Start()
+        {
             BridgeSave.Load();
 #if UNITY_WEBGL
-            if (Bridge.platform != null)
-            {
-                Bridge.platform.audioStateChanged += OnAudioStateChanged;
-                Bridge.platform.pauseStateChanged += OnPauseStateChanged;
-                ApplyAudio(Bridge.platform.isAudioEnabled);
-            }
+            SubscribePlatform();
 #endif
         }
 
         private void OnDestroy()
         {
+            if (_instance == this) _instance = null;
 #if UNITY_WEBGL
-            if (Bridge.platform != null)
-            {
-                Bridge.platform.audioStateChanged -= OnAudioStateChanged;
-                Bridge.platform.pauseStateChanged -= OnPauseStateChanged;
-            }
+            UnsubscribePlatform();
 #endif
         }
+
+#if UNITY_WEBGL
+        private void SubscribePlatform()
+        {
+            var platform = Bridge.platform;
+            if (platform == null) return;
+
+            platform.audioStateChanged -= OnAudioStateChanged;
+            platform.pauseStateChanged -= OnPauseStateChanged;
+            platform.audioStateChanged += OnAudioStateChanged;
+            platform.pauseStateChanged += OnPauseStateChanged;
+            platformSubscribed = true;
+            ApplyAudio(platform.isAudioEnabled);
+        }
+
+        private void UnsubscribePlatform()
+        {
+            if (!platformSubscribed) return;
+            platformSubscribed = false;
+
+            var platform = Bridge.platform;
+            if (platform == null) return;
+
+            platform.audioStateChanged -= OnAudioStateChanged;
+            platform.pauseStateChanged -= OnPauseStateChanged;
+        }
+#endif
 
         private void OnAudioStateChanged(bool enabled) => ApplyAudio(enabled);
 
