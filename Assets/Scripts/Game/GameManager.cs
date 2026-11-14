@@ -58,6 +58,13 @@ namespace DriftMaster.Game
             if (State != RoundState.Playing || pauseMenuUi == null) return;
             State = RoundState.Paused;
             Time.timeScale = 0f;
+
+            int current = Mathf.FloorToInt(scoreTracker != null ? scoreTracker.CurrentScore : 0f);
+            int high = BridgeSave.HighScore;
+            if (current > high) high = current;
+            int coins = coinCounter != null ? coinCounter.Count : (CoinCounter.Instance != null ? CoinCounter.Instance.Count : 0);
+            pauseMenuUi.SetResult(current, high, coins);
+
             if (uiScreens != null) uiScreens.OpenPanel(pauseMenuUi);
             else pauseMenuUi.Open();
         }

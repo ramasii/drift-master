@@ -28,4 +28,4 @@ MonoBehaviour:
   - id: aseli-esemka
     prefab: {fileID: 8381326881897186221, guid: a7f8abfad73381e4bb376928cc32bee5, type: 3}
     price: 150
-    ownedByDefault: 0
+    ownedByDefault: 1

@@ -2424,9 +2424,9 @@ MonoBehaviour:
   collectClip: {fileID: 8300000, guid: 90f141d286ed9414d83af29390a2459c, type: 3}
   volume: 0.7
   basePitch: 1
-  randomPitchVariance: 0.05
+  randomPitchVariance: 0.005
   enableComboPitch: 1
-  pitchStepPerCombo: 0.06
+  pitchStepPerCombo: 0.006
   maxPitch: 1.45
   comboTimeout: 1
 --- !u!114 &1081698115137922921

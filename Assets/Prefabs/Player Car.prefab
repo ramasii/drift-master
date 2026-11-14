@@ -3043,8 +3043,8 @@ MonoBehaviour:
   carController: {fileID: 2001442853014091793}
   inputReader: {fileID: 553690192858412443}
   driftClip: {fileID: 8300000, guid: 2353e2862539a3248baa9ab696d5e12c, type: 3}
-  minPitch: 0.8
-  maxPitch: 1.6
+  minPitch: 0.995
+  maxPitch: 1.005
   minSlipAngle: 15
   maxSlipAngle: 60
   referenceMaxSpeed: 15
