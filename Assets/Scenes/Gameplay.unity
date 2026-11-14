@@ -1667,7 +1667,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 16
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -3325,7 +3325,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &819624090
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5024,7 +5024,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Score: 999999999'
+  m_text: 'Score: 99999999'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7bdaba280c4f1854898fd3b047a4d8d5, type: 2}
   m_sharedMaterial: {fileID: 4868258948917704866, guid: 7bdaba280c4f1854898fd3b047a4d8d5, type: 2}
@@ -5058,7 +5058,7 @@ MonoBehaviour:
   m_fontSizeMin: 18
   m_fontSizeMax: 72
   m_fontStyle: 0
-  m_HorizontalAlignment: 1
+  m_HorizontalAlignment: 16
   m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
@@ -5162,7 +5162,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 999999999
+  m_text: 99999999999
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 7bdaba280c4f1854898fd3b047a4d8d5, type: 2}
   m_sharedMaterial: {fileID: 4868258948917704866, guid: 7bdaba280c4f1854898fd3b047a4d8d5, type: 2}
